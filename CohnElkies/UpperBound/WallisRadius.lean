@@ -1,6 +1,8 @@
-import CohnElkies.UpperBound.Envelope
-import CohnElkies.Basic
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
+module
+
+public import CohnElkies.UpperBound.Envelope
+public import CohnElkies.Basic
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
 
 /-!
 # The limiting saddle radius `α_ε → 1/π` (report §4, (32)–(33))
@@ -10,6 +12,8 @@ construction and its limit as `ε → 0⁺`: the positive-shell contribution ten
 short-shell contribution tends to the Laplace integral of report (33), which equals `log (π/2)`
 by the Wallis product, so that `α_ε → 1/π` (`tendsto_α_ε`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

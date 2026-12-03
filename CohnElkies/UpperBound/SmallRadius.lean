@@ -1,8 +1,10 @@
-import CohnElkies.UpperBound.SaddleDamping
-import CohnElkies.UpperBound.FourierPair
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Beta
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import CohnElkies.UpperBound.SaddleDamping
+public import CohnElkies.UpperBound.FourierPair
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # The sign of `f₊` at small radii (report §4.3, Lemmas 4.4 and 4.7)
@@ -14,6 +16,8 @@ short-shell damping on the negative contour), the Laplace-type identities for th
 (via complex Frullani integrals), and the conclusion `Re f₊(r) > 0` for `0 ≤ r ≤ r_*`, eventually
 in `d` (`eventually_fPlus_re_pos_on_star`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -118,7 +122,7 @@ theorem exists_H_ε_endpoint_bound {ε : ℝ} (hε : 0 < ε)
       (Icc (-1 : ℝ) 0) := by
     simpa using (H_ε_contDiff_one hε horder).contDiffOn
   obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := H_ε ε)
-    (n := 0) (by norm_num : (-1 : ℝ) ≤ 0) hcont
+    (n := 0) hcont
   refine ⟨max C 0, le_max_right _ _, fun u hu ↦ ?_⟩
   have hbound := hC u hu
   simp only [taylor_within_zero_eval, Real.norm_eq_abs, Nat.zero_add, pow_one,

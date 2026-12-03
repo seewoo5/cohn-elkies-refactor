@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.FDeriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # The parameters and polynomials of the upper-bound construction (report §4)
@@ -10,6 +12,8 @@ The regularisation parameters `a₀ = ε²`, `A = log (1/ε)`, `B = ε⁻³`, `Q
 `f₊`, `f₋` (report (40)) and the polynomial `P₀(ζ) = -(1 + ζ²)` of the self-Fourier function
 `f₀` (report, Lemma 4.3), with their values on the imaginary axis.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

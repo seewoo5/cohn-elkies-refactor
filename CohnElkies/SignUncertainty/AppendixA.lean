@@ -1,8 +1,10 @@
-import CohnElkies.SignUncertainty.TailIntegral
-import CohnElkies.SignUncertainty.OriginCorrection
-import CohnElkies.SignUncertainty.Finiteness
-import CohnElkiesForMathlib.Analysis.Fourier.EigenfunctionConcentration
-import CohnElkiesForMathlib.Analysis.InnerProductSpace.WeakSequentialCompactness
+module
+
+public import CohnElkies.SignUncertainty.TailIntegral
+public import CohnElkies.SignUncertainty.OriginCorrection
+public import CohnElkies.SignUncertainty.Finiteness
+public import CohnElkiesForMathlib.Analysis.Fourier.EigenfunctionConcentration
+public import CohnElkiesForMathlib.Analysis.InnerProductSpace.WeakSequentialCompactness
 
 /-! # Appendix A of the report: Proposition A.1 and `A₊(d) < A₋(d)`
 
@@ -56,6 +58,8 @@ origin correction of Lemma 3.1 is applied once, to the continuous representative
    the ball of radius `a`; the origin correction of Cohn–Gonçalves (Lemma 3.1,
    `CohnElkies.SignUncertainty.OriginCorrection`) turns `G` into `h ∈ 𝓔₋(d)` with `r(h) ≤ a`.
 7. Hence `r(h) = A₋(d)`, and `A₊(d) ≤ r(T_d ℛh) < r(ℛh) = A₋(d)` for the rotational average `ℛh`. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -521,7 +525,7 @@ theorem integrable_of_tendsto_integral_mul (hf : IsMinimizingSequence a f)
   have hint : IntegrableOn g s := by
     have : IsFiniteMeasure (volume.restrict s) := isFiniteMeasure_restrict.2 hμs
     exact (hg2.restrict s).integrable one_le_two
-  rw [← ofReal_integral_norm_eq_lintegral_enorm hint]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint]
   exact ENNReal.ofReal_le_one.2 (setIntegral_norm_le_one_of_tendsto_integral_mul hf hg hW hs hμs)
 
 /-- Step 4(c): `∫ g ≤ 0`. For the balls `K m` of radius `a + 1 + m`, `∫_{K m} f n ≤ 0` (as
@@ -573,7 +577,7 @@ theorem ae_nonneg_of_tendsto_integral_mul (hf : IsMinimizingSequence a f)
     ((measurableSet_le measurable_const measurable_norm).inter
       (measurableSet_le measurable_norm measurable_const)).inter hNm
   have hSμ : ∀ m, volume (S m) ≠ ∞ := fun m ↦
-    ((measure_mono fun x hx ↦ mem_closedBall_zero_iff.2 hx.1.2).trans_lt
+    ((measure_mono fun x (hx : x ∈ S m) ↦ mem_closedBall_zero_iff.2 hx.1.2).trans_lt
       (measure_closedBall_lt_top (x := (0 : Euclidean d)) (r := (m : ℝ) + 1))).ne
   have hnull : ∀ m, volume (S m) = 0 := by
     intro m

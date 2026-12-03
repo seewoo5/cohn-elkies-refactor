@@ -1,4 +1,6 @@
-import CohnElkies.Asymptotics.Main
+module
+
+public import CohnElkies.Asymptotics.Main
 
 /-!
 # Theorem 1.1 in the notation of the manuscript
@@ -8,6 +10,8 @@ divided by `√d` tends to `1/π`, with vanishing error terms `LP_d = (√(e/(2�
 `LP_d = 2^{-(½ log₂(2π/e) + o(1)) d}`, and a universal nonnegative `δ_d → 0` with
 `(2^d/v_d) (√(e/(2π)) - δ_d)^d ≤ f(0)/𝓕f(0)` for every admissible `f`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

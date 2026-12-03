@@ -1,5 +1,7 @@
-import CohnElkies.SignUncertainty.Basic
-import CohnElkies.UpperBound.SelfFourier
+module
+
+public import CohnElkies.SignUncertainty.Basic
+public import CohnElkies.UpperBound.SelfFourier
 
 /-! # The upper bound of Theorem 1.2 (report, proof of Theorem 1.2)
 
@@ -9,6 +11,8 @@ For every sufficiently small `ε > 0` and all large `d`, the functions `g_{ε,d,
 particular they are nonzero, so their real parts are sign eigenfunctions of report (6) and
 `A_ς(d) ≤ R_{ε,d}` for both signs `ς`. Since `R_{ε,d}/√d → α_ε` (report (84)) and `α_ε → 1/π`
 (report (85)), `limsup_{d → ∞} A_ς(d)/√d ≤ 1/π`. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

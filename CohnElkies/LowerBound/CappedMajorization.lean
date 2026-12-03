@@ -1,6 +1,8 @@
-import CohnElkies.LowerBound.StripToHalfPlane
-import CohnElkies.LowerBound.CappedMajorant
-import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.HalfPlane
+module
+
+public import CohnElkies.LowerBound.StripToHalfPlane
+public import CohnElkies.LowerBound.CappedMajorant
+public import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.HalfPlane
 
 /-!
 # The Poisson inequality in the strip and the majorization of `Z` (report §3.2, Lemma 3.2)
@@ -26,6 +28,8 @@ proves the linear bound on `h_{λ,D}`. An alternative proof of the principle, by
 Phragmén–Lindelöf principle in the strip, is in
 `CohnElkies.LowerBound.PhragmenLindelofMajorization`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

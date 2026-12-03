@@ -1,4 +1,6 @@
-import CohnElkies.LowerBound.CenteredMax
+module
+
+public import CohnElkies.LowerBound.CenteredMax
 
 /-!
 # The lower bound of Theorem 1.1 (report §3, Propositions 3.1 and 3.7)
@@ -8,6 +10,8 @@ eigenfunction has at most `C e^{-γ d}` of its `L¹` mass inside the ball of rad
 hence (`eventually_not_nonneg_outside`) no radial eigenfunction vanishing at the origin is
 nonnegative outside that ball, which is Proposition 3.7 in the form `uniformAntiFourierSignRadius`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -19,7 +23,7 @@ open Filter MeasureTheory Real Set
 open scoped ENNReal Topology
 
 theorem lowerInverseQuadraticMass_pos : 0 < lowerInverseQuadraticMass :=
-  integral_pos_of_integrable_nonneg_nonzero (x := 0)
+  integral_pos_of_integrable_nonneg_ne_zero (x := 0)
     (continuous_const.div₀ (by fun_prop) fun S ↦ by positivity) inverseQuadraticAbs_integrable
     (fun S ↦ by positivity) (by norm_num)
 

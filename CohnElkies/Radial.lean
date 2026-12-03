@@ -1,7 +1,10 @@
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.MellinInversion
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import CohnElkies.Basic
+module
+
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.MellinInversion
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import CohnElkies.Basic
 
 /-!
 # Radial test functions and their profiles (report §2.2)
@@ -13,6 +16,8 @@ test function, polar integration `∫ f(x) |x|^{s-d} dx = S_d · M g(s)` with th
 as a Schwartz function on `ℝ` (smoothness, decay, Mellin convergence for `Re s > -2` when
 `f(0) = 0`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -164,7 +169,7 @@ theorem radialProfile_quadratic_bound {d : ℕ} (hd : 0 < d) (f : TestFunction d
   have hsmooth : ContDiffOn ℝ (2 : ℕ∞) (radialProfile hd f) (Icc (0 : ℝ) 1) :=
     (radialProfile_smooth hd f 2).contDiffOn
   obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := radialProfile hd f) (a := (0 : ℝ))
-    (b := (1 : ℝ)) (n := 1) zero_le_one hsmooth
+    (b := (1 : ℝ)) (n := 1) hsmooth
   refine ⟨C, fun r hr hrone ↦ ?_⟩
   have hderivWithin : derivWithin (radialProfile hd f) (Icc (0 : ℝ) 1) 0 = 0 := by
     rw [DifferentiableAt.derivWithin ((radialProfile_smooth hd f 1).differentiable one_ne_zero 0)

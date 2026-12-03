@@ -1,4 +1,6 @@
-import CohnElkies.Basic
+module
+
+public import CohnElkies.Basic
 
 /-!
 # The sandwich framework for Theorem 1.1 (report §1, §3–4)
@@ -8,6 +10,8 @@ function below the critical radius `1/π` (`UniformAdmissibleLowerBound`) and a 
 above it (`ConstructivePrimalUpperBound`, in practice an ordered `ε`-construction
 `OrderedEpsilonUpperConstruction`) force `normalizedProgram d → 1/π`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

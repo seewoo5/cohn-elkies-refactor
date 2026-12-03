@@ -1,4 +1,6 @@
-import CohnElkies.UpperBound.Signs
+module
+
+public import CohnElkies.UpperBound.Signs
 
 /-!
 # The self-Fourier function `f₀` (report §4.3, Lemma 4.3, Corollary 4.9)
@@ -9,6 +11,8 @@ Schwartz function with `𝓕 f₀ = f₀` and `f₀(0) = 0`, and `f₀ > 0` outs
 `R_{ε,d}` for all large `d`, so that it is a radial eigenfunction of eigenvalue `+1`
 (`eventually_exists_radialEigenfunction_fZero`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

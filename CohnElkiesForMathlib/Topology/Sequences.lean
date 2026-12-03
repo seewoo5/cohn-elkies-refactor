@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Ring.Parity
-import Mathlib.Order.Filter.AtTopBot.Basic
-import Mathlib.Topology.Defs.Filter
+module
+
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Topology.Defs.Filter
 
 /-!
 # Convergence of a sequence from its even and odd subsequences
@@ -8,6 +10,8 @@ import Mathlib.Topology.Defs.Filter
 `Filter.tendsto_of_even_odd`: a sequence in a topological space converges to `x` as soon as its
 even and its odd subsequence converge to `x`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

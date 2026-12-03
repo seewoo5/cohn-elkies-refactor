@@ -1,6 +1,8 @@
-import CohnElkies.UpperBound.GaussianError
-import CohnElkies.UpperBound.Coverage
-import CohnElkies.Asymptotics.Framework
+module
+
+public import CohnElkies.UpperBound.GaussianError
+public import CohnElkies.UpperBound.Coverage
+public import CohnElkies.Asymptotics.Framework
 
 /-!
 # The signs of `f₊` and `f₋` (report §4.3, Theorem 4.1)
@@ -11,6 +13,8 @@ and the range bounds on `P`), and the sign pattern of the pair: `Re f₊ ≥ 0` 
 by `SmallRadius`, large radii by the saddle points) and `Re f₋ ≤ 0` beyond the radius `R_{ε,d}`
 (`saddleSourceEventualSigns`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

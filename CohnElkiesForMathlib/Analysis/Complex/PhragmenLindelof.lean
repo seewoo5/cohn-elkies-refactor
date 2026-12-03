@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Complex.AbsMax
+module
+
+public import Mathlib.Analysis.Complex.AbsMax
 
 /-!
 # Phragmén–Lindelöf in a horizontal strip for a function whose modulus extends continuously
@@ -10,6 +12,8 @@ preconnected open set for a continuous function `N` on the closure that agrees w
 in a horizontal strip `{z | a < im z < b}`; it strengthens `PhragmenLindelof.horizontal_strip`,
 which requires `f` to extend continuously.
 -/
+
+@[expose] public section
 
 open Asymptotics Bornology Complex Filter Function MeasureTheory Metric Set
 open scoped Filter Real Topology

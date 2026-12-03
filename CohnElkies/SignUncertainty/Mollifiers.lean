@@ -1,6 +1,8 @@
-import CohnElkies.SignUncertainty.SchwartzFamily
-import CohnElkies.SignUncertainty.L1Approximation
-import CohnElkies.Admissible.Nonempty
+module
+
+public import CohnElkies.SignUncertainty.SchwartzFamily
+public import CohnElkies.SignUncertainty.L1Approximation
+public import CohnElkies.Admissible.Nonempty
 
 /-! # Gaussian kernels and bump mollifiers (report §2.1)
 
@@ -13,6 +15,8 @@ Design note: the report mollifies with the Gaussian `κ_n` itself. We use the co
 `φ_n` for the convolution step (so that `q_n = (η_n g) ⋆ φ_n` is a test function by
 `schwartzConvolution`) and keep the Gaussians `κ_n`, `η_n` for the Fourier-side computation
 `𝓕 q_n = ς (g ⋆ κ_n) 𝓕 φ_n`; this avoids building the Gaussian as a Schwartz map. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

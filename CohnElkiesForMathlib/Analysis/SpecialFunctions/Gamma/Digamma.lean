@@ -1,4 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+module
+
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
 # The real digamma function
@@ -12,6 +15,8 @@ with `(log ∘ Γ)' x`. We prove the recurrence `ψ(x + 1) = ψ(x) + 1/x`, the b
 `ψ(x) - log x → 0` as `x → ∞`, the harmonic representation
 `ψ(m) = lim (log n - ∑_{k ≤ n} (m + k)⁻¹)` and the continuity of `ψ` on `(0, ∞)`.
 -/
+
+@[expose] public section
 
 open Filter Real Set
 open scoped Topology
@@ -103,7 +108,7 @@ theorem tendsto_digamma_sub_log_atTop :
       simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub tendsto_inv_atTop_zero
     have hlog : Tendsto (fun x : ℝ ↦ log (1 - x⁻¹)) atTop (𝓝 (0 : ℝ)) := by
       convert! (continuousAt_log one_ne_zero).tendsto.comp hargument using 1
-      all_goals simp
+      simp
     refine hlog.congr' ?_
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
     rw [← log_div (by linarith) (by linarith)]

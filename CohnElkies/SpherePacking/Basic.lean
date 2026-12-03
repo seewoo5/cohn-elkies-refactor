@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Module.ZLattice.Basic
-import CohnElkies.Basic
+module
+
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import CohnElkies.Basic
 
 /-!
 # Sphere packings and packing densities
@@ -10,6 +12,8 @@ that are pairwise at distance at least `separation`; a `PeriodicSpherePacking d`
 packing whose centers are invariant under a full-rank lattice, with packing constant
 `PeriodicSpherePackingConstant d`.
 -/
+
+@[expose] public section
 
 section
 

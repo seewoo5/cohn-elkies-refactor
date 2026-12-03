@@ -1,4 +1,6 @@
-import CohnElkies.UpperBound.MellinProfile
+module
+
+public import CohnElkies.UpperBound.MellinProfile
 
 /-!
 # The residue expansion of the profiles (report §4.2, (78))
@@ -8,6 +10,8 @@ Principal values across a pole, the Gaussian-weighted correction terms, and the 
 remainder integral along the Taylor contour `Re z = -(2N + 1)`
 (`f_P_eq_residue_sum_add_remainder`, `fPlus_eq_residue_sum_add_remainder`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -107,7 +111,7 @@ theorem gaussianPole_eq_inv_add_slope (n : ℕ) {z : ℂ} (hz : z + (2 * n : ℂ
   rw [saddleGaussianPoleSlope_eq_of_ne hz]
   unfold saddleGaussianPoleRepresentative
   field_simp [hz]
-  all_goals ring
+  ring
 
 /-- The entire part of the Gaussian representative decays like `1 / |t|` on horizontal lines, so
 the horizontal sides of the rectangle do not contribute. -/
@@ -230,7 +234,7 @@ theorem weighted_eq_pole_add_correction {r : ℝ} (n : ℕ) {z : ℂ}
   unfold weightedPole saddleGaussianPoleRepresentative poleCorrection
   rw [hdiv]
   field_simp [hz]
-  all_goals ring
+  ring
 
 theorem poleCorrection_eq_sub {r : ℝ} (n : ℕ) {z : ℂ} (hz : z + (2 * n : ℂ) ≠ 0) :
     poleCorrection r n z =

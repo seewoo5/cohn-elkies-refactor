@@ -1,4 +1,6 @@
-import CohnElkies.SpherePacking.Periodic
+module
+
+public import CohnElkies.SpherePacking.Periodic
 
 /-!
 # The periodic packing constant equals the packing constant
@@ -9,6 +11,8 @@ boundary, and repeat them periodically along the cubic lattice `L • ℤ ^ d`. 
 lost near the boundary are negligible as `L → ∞`, which gives
 `PeriodicSpherePackingConstant d = SpherePackingConstant d`.
 -/
+
+@[expose] public section
 
 section
 open scoped Real
@@ -405,7 +409,7 @@ def constVector (d : ℕ) (c : ℝ) : EuclideanSpace ℝ (Fin d) := WithLp.toLp 
 
 /-- The shell around the boundary of the cube `[0, L) ^ d`, namely
 `[-1/2, L + 1/2] ^ d \ [1, L - 1] ^ d`. -/
-def boundaryShell (d : ℕ) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
+noncomputable def boundaryShell (d : ℕ) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   (constVector d (-(1 / 2 : ℝ)) +ᵥ insetAxisAlignedCell (d := d) (L + 1) 0) \
     insetAxisAlignedCell (d := d) L 1
 

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # The Poisson kernel of the strip (report §3.1, (15) and proof of Lemma 3.2)
@@ -10,6 +12,8 @@ mass on centred intervals; the conformal map `stripConformalMap` of the strip `|
 the upper half-plane and the regularized holomorphic Schwarz kernel `K'_ℓ` of the strip, with its
 bounds, continuity and derivative on the two boundary half-lines.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -71,7 +75,7 @@ theorem Q_σ_hasDerivAt {σ : ℝ} (hbelow : -1 < σ) (habove : σ < 1) (T : ℝ
     convert! (((hasDerivAt_exp (π * T / 2)).comp T
       (((hasDerivAt_id T).const_mul π).div_const 2)).sub_const (cos (θ σ))).div_const
       (sin (θ σ)) using 1
-    all_goals simp [mul_comm]
+    simp [mul_comm]
   convert! ((hasDerivAt_arctan _).comp T hderiv).div_const π using 1
   unfold P_σ
   rw [cosh_eq, exp_neg]
@@ -164,7 +168,7 @@ theorem Q_σ_centered_hasDerivAt {σ : ℝ} (hbelow : -1 < σ) (habove : σ < 1)
   have hplus := (Q_σ_hasDerivAt hbelow habove (x + r)).comp x ((hasDerivAt_id x).add_const r)
   have hminus := (Q_σ_hasDerivAt hbelow habove (x - r)).comp x ((hasDerivAt_id x).sub_const r)
   convert! hplus.sub hminus using 1
-  all_goals simp
+  simp
 
 theorem Q_σ_centered_antitoneOn {σ : ℝ} (hbelow : -1 < σ) (habove : σ < 1) {r : ℝ} (hr : 0 ≤ r) :
     AntitoneOn (fun s : ℝ ↦ Q_σ σ (s + r) - Q_σ σ (s - r)) (Ici (0 : ℝ)) := by
@@ -374,7 +378,7 @@ theorem K'_ℓ_hasDerivAt_deriv {ℓ : ℝ} (hℓ : 0 < ℓ) {z : ℂ}
       (I * (ℓ : ℂ))).const_mul (π : ℂ)).div_const (2 * (ℓ : ℂ))
     unfold stripConformalMap
     convert! haffine.cexp using 1
-    all_goals simp
+    simp
   have hratio := (hexp.add_const 1).div (hexp.sub_const 1) hden
   have hkernel := (((hratio.const_mul I).div_const 4).div_const (ℓ : ℂ)).add_const
     ((if 0 ≤ y then I else -I) / (4 * ℓ : ℂ))

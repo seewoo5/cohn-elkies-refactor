@@ -1,6 +1,8 @@
-import Mathlib.Analysis.MellinTransform
-import CohnElkies.Basic
-import CohnElkiesForMathlib.Analysis.Fourier.FourierTransformDeriv
+module
+
+public import Mathlib.Analysis.MellinTransform
+public import CohnElkies.Basic
+public import CohnElkiesForMathlib.Analysis.Fourier.FourierTransformDeriv
 
 /-!
 # Tools for test functions: dilations, Fourier symmetries, exponential tilts
@@ -15,6 +17,8 @@ Shared infrastructure of both bounds:
   is integrable together with its Fourier transform (used for the Mellin transforms on the lines
   `Re z = κ`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

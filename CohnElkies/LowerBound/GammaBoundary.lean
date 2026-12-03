@@ -1,9 +1,11 @@
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SumIntegralComparisons
-import CohnElkies.LowerBound.MellinStrip
-import CohnElkies.LowerBound.PoissonKernel
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Basic
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Beta
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SumIntegralComparisons
+public import CohnElkies.LowerBound.MellinStrip
+public import CohnElkies.LowerBound.PoissonKernel
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # The Gamma boundary function `h_λ` on the lower edge of the strip (report §3.2, Lemma 3.3)
@@ -15,6 +17,8 @@ explicit forms in even and odd dimensions via the Gamma recurrences (7), the cor
 of the rescaled boundary function, and the Riemann-sum comparison `f_T(x) = log sqrt(1 + x²)`
 with its midpoint/left error terms and endpoint phase (report, proof of Lemma 3.3).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -849,7 +853,7 @@ theorem lowerRiemannLogPrimitive_hasDerivAt {T : ℝ} (hT : T ≠ 0) (x : ℝ) :
 theorem integral_f_T {T : ℝ} (hT : T ≠ 0) :
     -(∫ x in (0 : ℝ)..1, f_T T x) = 1 + lowerEndpointPhase T := by
   have hmono : MonotoneOn (f_T T) ([[0, 1]] : Set ℝ) := by
-    simpa using (f_T_monotoneOn hT).mono fun _ hx ↦ hx.1
+    simpa using (f_T_monotoneOn hT).mono (Icc_subset_Ici_self : Icc (0 : ℝ) 1 ⊆ Ici 0)
   have ha : 0 < |T| / 2 := half_pos (abs_pos.mpr hT)
   have hatan : arctan (1 / (|T| / 2)) = π / 2 - arctan (|T| / 2) := by
     simpa [one_div] using Real.arctan_inv_of_pos ha

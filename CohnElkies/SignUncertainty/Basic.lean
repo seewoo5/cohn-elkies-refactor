@@ -1,4 +1,6 @@
-import CohnElkies.Basic
+module
+
+public import CohnElkies.Basic
 
 /-! # The sign-uncertainty constants `A₊(d)`, `A₋(d)`: basic API
 
@@ -8,6 +10,8 @@ with `𝓕 g = ς g` and `g(0) = 0`, the last-sign radius `signRadius g = r(g)` 
 This module provides their basic API: a sign eigenfunction is automatically continuous and bounded
 (it is `ς` times the Fourier transform of an integrable function, i.e. its own Fourier-inversion
 representative), its integral vanishes, and the elementary inequalities for `r(g)` and `A_ς(d)`. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -96,7 +100,7 @@ theorem integral_eq_zero (g : SignEigenfunction d ς) : ∫ x, g x = 0 :=
 /-- `∫ |g| > 0` for a (nonzero) sign eigenfunction. -/
 theorem integral_norm_pos (g : SignEigenfunction d ς) : 0 < ∫ x, ‖g x‖ := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 g.ne_zero
-  exact integral_pos_of_integrable_nonneg_nonzero g.continuous.norm g.integrable.norm
+  exact integral_pos_of_integrable_nonneg_ne_zero g.continuous.norm g.integrable.norm
     (fun _ ↦ norm_nonneg _) (norm_ne_zero_iff.2 hx)
 
 end SignEigenfunction

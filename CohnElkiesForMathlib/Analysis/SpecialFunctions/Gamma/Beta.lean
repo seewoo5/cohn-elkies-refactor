@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import CohnElkiesForMathlib.Analysis.Complex.Trigonometric
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import CohnElkiesForMathlib.Analysis.Complex.Trigonometric
 
 /-!
 # The Gamma function on the imaginary axis and the line `Re z = 1/2`
@@ -9,6 +11,8 @@ From the reflection formula `Γ(z) Γ(1 - z) = π / sin (π z)`:
 `Γ(1 + ix) Γ(1 - ix) = π x / sinh (π x)`; the quotient of the first two reads
 `log ‖Γ(ix)‖ - log ‖Γ(1/2 + ix)‖ = ½ log (coth (π|x|) / |x|)`.
 -/
+
+@[expose] public section
 
 open Real
 open Complex (I)

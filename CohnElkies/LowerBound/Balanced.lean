@@ -1,6 +1,8 @@
-import Mathlib.Probability.Moments.ComplexMGF
-import CohnElkies.SchwartzTools
-import CohnElkiesForMathlib.Analysis.Fourier.CompactSupport
+module
+
+public import Mathlib.Probability.Moments.ComplexMGF
+public import CohnElkies.SchwartzTools
+public import CohnElkiesForMathlib.Analysis.Fourier.CompactSupport
 
 /-!
 # The balanced function and the anti-self-Fourier witness (report §3, (29)–(30))
@@ -14,6 +16,8 @@ anti-self-Fourier witness of radius `c √d` exists
 to Proposition 3.7 (for general `F ∈ 𝒜_d`, first replace `F` by its rotational average,
 `Admissible.radialize`, in `CohnElkies.Asymptotics.Main`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

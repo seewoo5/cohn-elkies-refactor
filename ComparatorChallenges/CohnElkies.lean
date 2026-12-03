@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Comparator challenge: the Cohn–Elkies exponent and the sign-uncertainty constants
@@ -15,6 +17,8 @@ report "Ten proofs" (OpenAI), formalized in this repository:
 The definitions of the linear program and of the packing constant are those of the original
 challenge `ComparatorChallenges/A_SpherePacking.lean` of the repository `openai/ten-proofs`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

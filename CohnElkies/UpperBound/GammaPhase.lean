@@ -1,6 +1,8 @@
-import CohnElkies.UpperBound.SaddleContour
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
+module
+
+public import CohnElkies.UpperBound.SaddleContour
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
 # The Taylor expansion of the phase on the saddle contour (report §4.3, (71)–(73))
@@ -11,6 +13,8 @@ phase expansion, the stationary point `v_λ` of the log-radius on the contour, a
 `|e^{L(T)} - Gaussian| ≤ C |T|³` for the centered integrand
 (`centeredIntegrand_centralGaussianError_le`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -34,9 +38,9 @@ theorem hasDerivAt_expI (x : ℝ) : HasDerivAt expI (I * expI x) x := by
     simpa using! Complex.ofRealCLM.hasDerivAt
   have hlin : HasDerivAt (fun t : ℝ ↦ I * (t : ℂ)) I x := by
     convert! hreal.const_mul I using 1
-    all_goals simp
+    simp
   convert! hlin.cexp using 1
-  all_goals simp [expI, mul_comm]
+  simp [expI, mul_comm]
 
 theorem iteratedDeriv_expI (n : ℕ) (x : ℝ) : iteratedDeriv n expI x = I ^ n * expI x := by
   induction n generalizing x with
@@ -82,9 +86,8 @@ theorem norm_expI_sub_taylor_le (x : ℝ) :
       simp
   have hprim (t : ℝ) : HasDerivAt (fun z : ℝ ↦ -(x - z) ^ 3 / 6) ((x - t) ^ 2 / 2) t := by
     convert! (((hasDerivAt_const t x).sub (hasDerivAt_id t)).pow 3).neg.div_const 6 using 1
-    all_goals
-      simp [Pi.sub_apply, id]
-      ring
+    simp [Pi.sub_apply, id]
+    ring
   rw [hrem]
   refine intervalIntegral.norm_integral_le_abs_integral_norm.trans ?_
   rw [hnorm, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hprim t) hint,

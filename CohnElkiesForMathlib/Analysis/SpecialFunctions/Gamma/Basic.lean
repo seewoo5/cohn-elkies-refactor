@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Meromorphic.Complex
+module
+
+public import Mathlib.Analysis.Meromorphic.Complex
 
 /-!
 # Complements on the complex Gamma function
@@ -8,6 +10,8 @@ The recurrence `Γ(z + k) = Γ(z) ∏_{j < k} (z + j)`, `‖Γ(z + 1)‖ = ‖z�
 residues `Res_{z = -n} Γ = (-1)^n / n!` and `Res_{z = -2n} Γ(z/2) = 2 (-1)^n / n!` (as limits of
 `(z + n) Γ(z)`), and the meromorphy of `z ↦ Γ(z / 2)`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Real Set
 open scoped Topology

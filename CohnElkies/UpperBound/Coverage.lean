@@ -1,5 +1,7 @@
-import CohnElkies.UpperBound.SmallRadius
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
+module
+
+public import CohnElkies.UpperBound.SmallRadius
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
 # Every large radius is a saddle radius (report §4.3, Corollary 4.9)
@@ -8,6 +10,8 @@ Differentiating the shell contribution to `log r(u)`, the continuity and eventua
 the log-radius `u ↦ log r(u)` on `u ≥ u_*`, hence its coverage of every radius `≥ r_*`
 (`eventually_logRadius_covers_Ici`), and the location of `r_*` relative to `R_{ε,d}`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

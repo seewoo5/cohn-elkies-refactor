@@ -1,5 +1,8 @@
-import CohnElkiesForMathlib.Analysis.Complex.PoissonHalfPlane
-import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Basic
+module
+
+public import Mathlib.Analysis.Complex.Convex
+public import CohnElkiesForMathlib.Analysis.Complex.PoissonHalfPlane
+public import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Basic
 
 /-!
 # The Poisson inequality for the upper half-plane
@@ -31,6 +34,8 @@ analytic functions is used.) The Poisson inequality follows by applying the exte
 principle to `u - P[bₙ]` for the truncations `bₙ = max b (-n)`, which are bounded below, and
 letting `n → ∞`.
 -/
+
+@[expose] public section
 
 open Filter InnerProductSpace MeasureTheory Metric Set Topology
 
@@ -110,6 +115,7 @@ theorem harmonicOnNhd_logNormRatio (x₀ : ℝ) :
 
 /-- `‖w‖ ≤ ‖w + 2i‖` for `Im w ≥ 0`, as `‖w + 2i‖² = ‖w‖² + 4 Im w + 4`. -/
 theorem norm_le_norm_add_two_mul_I {w : ℂ} (hw : 0 ≤ w.im) : ‖w‖ ≤ ‖w + 2 * I‖ := by
+  rw [norm_def, norm_def]
   refine Real.sqrt_le_sqrt ?_
   simp only [normSq_apply, add_re, add_im, mul_re, mul_im, I_re, I_im, re_ofNat, im_ofNat]
   linarith

@@ -1,5 +1,7 @@
-import CohnElkies.SignUncertainty.Mollifiers
-import CohnElkies.Radial
+module
+
+public import CohnElkies.SignUncertainty.Mollifiers
+public import CohnElkies.Radial
 
 /-! # Origin correction of anti-self-Fourier functions (Cohn–Gonçalves, Lemma 3.1)
 
@@ -18,6 +20,8 @@ with `φ_t ≥ 0`, `φ_t(0) = 0`, `𝓕φ_t(0) = 1`, `𝓕𝓕φ_t = φ_t` and `
 `g(0) > 0`): `h ∈ 𝓔₋(d)` (`originCorrection`). This is the step of the existence proof for
 extremizers of `A₋(d)` (Cohn–Gonçalves, Theorem 1.4) that forces the limit function to vanish at
 the origin. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

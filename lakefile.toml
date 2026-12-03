@@ -24,14 +24,14 @@ rev = "v4.35.0"
 [[require]]
 name = "VersoBlueprint"
 git = "https://github.com/leanprover/verso-blueprint"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # Mathlib last, so that its pins of shared dependencies (proofwidgets, batteries, …) take
 # precedence over those of Comparator and VersoBlueprint (needed for `lake exe cache get`).
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # Material with no project-specific content, ready for Mathlib (mirrors Mathlib's tree).
 [[lean_lib]]

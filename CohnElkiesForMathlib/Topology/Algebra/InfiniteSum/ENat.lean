@@ -1,9 +1,11 @@
-import Mathlib.Data.ENat.Lattice
-import Mathlib.Data.Set.Card
-import Mathlib.Topology.Algebra.InfiniteSum.Constructions
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.Instances.ENat
-import Mathlib.Topology.Order.T5
+module
+
+public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Data.Set.Card
+public import Mathlib.Topology.Algebra.InfiniteSum.Constructions
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Topology.Instances.ENat
+public import Mathlib.Topology.Order.T5
 
 /-!
 # Sums of `ℕ∞`-valued functions
@@ -13,6 +15,8 @@ constants, reindexing along injective, surjective and bijective maps, sums over 
 over pairwise disjoint unions, and `(⋃ i, s i).encard = ∑' i, (s i).encard` for pairwise disjoint
 families of sets.
 -/
+
+@[expose] public section
 
 namespace ENat
 

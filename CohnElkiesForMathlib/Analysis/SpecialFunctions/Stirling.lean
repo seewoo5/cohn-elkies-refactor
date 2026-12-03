@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Stirling
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Stirling
 
 /-!
 # Logarithmic forms of Stirling's formula
@@ -6,6 +8,8 @@ import Mathlib.Analysis.SpecialFunctions.Stirling
 `log x / x → 0`, and Stirling's formula in the form `log (k!) / k - log k → -1`
 (`Stirling.tendsto_log_factorial_div_sub_log`), from `Stirling.tendsto_stirlingSeq_sqrt_pi`.
 -/
+
+@[expose] public section
 
 open Filter Real
 open scoped Nat Topology

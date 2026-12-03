@@ -1338,3 +1338,66 @@ Full gate (`LEAN_NUM_THREADS=3 lake build`, 3542 jobs), blueprint library and si
 (`scripts/ci-pages.sh`) pass; the comparator (run on macOS with Comparator's development
 `fake-landrun.sh` in place of `landrun`, and `lean4export` rebuilt with the new toolchain)
 accepts the five challenge statements with both the nanoda and the Lean kernel.
+
+## 13. Toolchain update to Lean/Mathlib `v4.36.0`; the project becomes a set of modules (2026-12-03)
+
+At the owner's request the project moved from Lean/Mathlib `v4.35.0` to `v4.36.0`
+(`lean-toolchain`; `lakefile.toml`: `mathlib` at its `v4.36.0` tag, `VersoBlueprint` at its
+`v4.36.0` branch, which now pins Verso at the final `v4.36.0`; `lake update`). `Comparator` stays
+at `v4.35.0`: it has no `v4.36.0` tag yet (its `master` is still on `v4.35.0`), and it builds with
+the new toolchain together with its `lean4export` pin.
+
+- **Why the module system.** Mathlib `v4.36.0` moved `ℝ` into the module system
+  (`Mathlib/Basic/Real/Basic.lean`; `Mathlib/Data/Real/Basic.lean` is now a deprecated stub). The
+  operations of `ℝ` (`0`, `1`, `+`, `-`, `*`, `⁻¹`, `<`, `≤`, `max`, `min`) are no longer
+  irreducible definitions but `@[no_expose] private def`s, whose bodies modules do not see but
+  non-module files do. In the project, then made of non-module files, unification unfolded real
+  arithmetic down to Cauchy sequences: most of the 22 errors in 8 modules (`whnf`/`isDefEq`
+  heartbeat timeouts in `LowerBound/PoissonKernel.lean` and `UpperBound/Envelope.lean`, `fun_prop`
+  and `positivity` failing on goals `{ cauchy := … }`; the others are the API changes below), and
+  the same in the single file. Every Lean file of `CohnElkiesForMathlib/` and `CohnElkies/` (and
+  the two root files) is therefore a module now: `module`, `public import`, and
+  `@[expose] public section` after the module docstring, so that all declarations are public and
+  all definition bodies exposed, as before.
+- **Imports.** A module sees only what its imports re-export (`public import`), not what Mathlib
+  modules import privately. 22 Mathlib imports were added to 16 modules, each for a lemma no
+  longer reachable (e.g. `Calculus.ParametricIntegral` for
+  `hasDerivAt_integral_of_dominated_loc_of_deriv_le`, `Complex.CauchyIntegral` for
+  `DifferentiableOn.analyticAt`, `Analysis.Convolution` for the `Convolution` scope,
+  `SpecialFunctions.SmoothTransition` for `expNegInvGlue`); no import was removed.
+- **Mathlib and Lean changes.** `AnalyticOnNhd.circleAverage_log_norm` no longer takes `R ≠ 0`
+  (`Subharmonic/Basic.lean`); `exists_taylor_mean_remainder_bound` no longer takes `a ≤ b`
+  (`Radial.lean`, `UpperBound/SmallRadius.lean`, and `UpperBound/ShellEstimates.lean`, which now
+  names `a`, `b`); deprecated names replaced: `integral_pos_of_integrable_nonneg_nonzero` →
+  `…_ne_zero` (5 modules), the `enorm` lemmas → `eNorm` (`continuous_eNorm`, `eNorm_ne_top`,
+  `Measurable.eNorm`, `Filter.Tendsto.eNorm`, `ofReal_integral_norm_eq_lintegral_eNorm`),
+  `Measure.smul_apply` → `smul_apply`. The unused-tactic linter now flags `all_goals` in front of
+  a single goal (after `convert! … using 1` or `field_simp`): 11 occurrences in 6 modules became
+  the bare tactic. `boundaryShell` (`SpherePacking/PeriodicApproximation.lean`) is marked
+  `noncomputable` (it depends on `Real.instDivInvMonoid`).
+- **Proofs that relied on unfolding.** `norm_le_norm_add_two_mul_I`
+  (`Subharmonic/HalfPlane.lean`) applied `Real.sqrt_le_sqrt` to `‖w‖ ≤ ‖w + 2i‖` by unfolding the
+  norm through the now hidden `≤` of `ℝ`; it rewrites with `Complex.norm_def` first. Two terms
+  whose set was fixed only late by unification state it (`MonotoneOn.mono` in
+  `LowerBound/GammaBoundary.lean`, `measure_mono` in `SignUncertainty/AppendixA.lean`), and
+  `SignUncertainty/MellinCancellation.lean` opens the scope `Pointwise` of the inversion `s⁻¹` of
+  sets it uses.
+- **Single file.** `scripts/assemble_single_file.py` makes `SpherePackingRefactored.lean` a module
+  as well (the modules' headers are dropped, the whole file is one `@[expose] public section`) and
+  prunes its imports along re-exports only (`public import`s of modules, all imports of non-module
+  files): 38 imports (was 32).
+- **Comparator.** The definitions block of `CohnElkies/Basic.lean` must elaborate exactly as in
+  the challenge; elaborated in a module it no longer did (`Const does not match between challenge
+  and target 'CohnElkies.SignEigenfunction.mk'`). The challenge
+  `ComparatorChallenges/CohnElkies.lean` therefore has the same header (`module`, `public import`
+  of the same two Mathlib modules, `@[expose] public section`); its definitions and statements are
+  unchanged.
+- **Unchanged.** The blueprint (Verso documents, not modules) and Comparator. VersoBlueprint
+  `v4.36.0` warns in each chapter that the option `verso.blueprint.project` is not set, which
+  becomes an error in `v4.37`; this was left for that update. The name
+  `AnalyticOnNhd.subharmonicOn_log_enorm` was kept, although Mathlib now spells `eNorm` in names.
+
+Full gate (`LEAN_NUM_THREADS=3 lake build`, 7113 jobs; no warnings besides the challenge's
+`sorry`s), blueprint library and site (`scripts/ci-pages.sh`) pass; the comparator (run on macOS
+with Comparator's development `fake-landrun.sh` in place of `landrun`) accepts the five challenge
+statements with both the nanoda and the Lean kernel.
