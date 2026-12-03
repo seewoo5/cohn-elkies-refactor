@@ -1,5 +1,7 @@
-import CohnElkies.SpherePacking.CohnElkiesBound
-import CohnElkies.Asymptotics.Manuscript
+module
+
+public import CohnElkies.SpherePacking.CohnElkiesBound
+public import CohnElkies.Asymptotics.Manuscript
 
 /-!
 # The sphere packing bound and Theorem 1.1 (report §1)
@@ -12,6 +14,8 @@ two forms of the comparator challenge (`PackingBounds.FullMain.exact_limit`,
 `exact_binary_exponent`). The linear program `LP_d = PackingBounds.fullLinearProgram d` is the
 one of equation (3), over all of `𝒜_d`.
 -/
+
+@[expose] public section
 
 open scoped Real
 open Complex (I)

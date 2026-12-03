@@ -1,5 +1,7 @@
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
+module
+
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
 # Gauss's integral representation of the digamma function
@@ -17,6 +19,8 @@ approximant is Gauss's integrand minus `e^{-nt} g(t)` with the remainder
 error term is therefore at most `(m + 1) / n` in absolute value, and letting `n → ∞` gives the
 integral representation (and the integrability of Gauss's integrand).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set
 open scoped Topology

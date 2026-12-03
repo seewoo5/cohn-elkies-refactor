@@ -1,4 +1,6 @@
-import CohnElkies.LowerBound.GammaBoundary
+module
+
+public import CohnElkies.LowerBound.GammaBoundary
 
 /-!
 # The capped Gamma boundary function and its holomorphic Poisson extension (report §3.2)
@@ -9,6 +11,8 @@ the regularized Schwarz kernel of the strip, its differentiability and real part
 Poisson inequality for the strip is proved in `CohnElkies.LowerBound.CappedMajorization`), and the
 comparison of the strip Poisson kernel with its value at the centre.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -222,7 +226,7 @@ theorem P_σ_tendsto_zero_bottom_of_ne {T : ℝ} (hT : T ≠ 0) :
     norm_num
     linarith
   convert hcontinuous.tendsto using 1
-  all_goals simp [P_σ, θ]
+  simp [P_σ, θ]
 
 /-- Comparison with the central kernel: any `c > 0` with `c cosh(πT/2) ≤ cosh(πT/2) - cos θ_σ`
 gives `P_σ(T) ≤ P_0(T)/c`. -/

@@ -1,5 +1,7 @@
-import CohnElkies.SignUncertainty.LowerBound
-import CohnElkies.SignUncertainty.UpperBound
+module
+
+public import CohnElkies.SignUncertainty.LowerBound
+public import CohnElkies.SignUncertainty.UpperBound
 
 /-! # Theorem 1.2 of the report: `A_±(d)/√d → 1/π`
 
@@ -9,6 +11,8 @@ both signs `ς = ±1`. The lower bound `1/π ≤ liminf A_ς(d)/√d` is Proposi
 the functions `f₊ - f₋` and `f₀` of Theorem 4.1 (`CohnElkies.SignUncertainty.UpperBound`).
 The main statement is formulated in `ℝ≥0∞` (so it includes `A_ς(d) < ⊤` for all large `d`); the
 real-valued form `A_ς(d).toReal/√d → 1/π` follows. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

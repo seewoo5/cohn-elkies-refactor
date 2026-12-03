@@ -1,5 +1,8 @@
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
-import CohnElkies.SignUncertainty.Basic
+module
+
+public import Mathlib.Analysis.Convolution
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+public import CohnElkies.SignUncertainty.Basic
 
 /-! # `L¹` approximation lemmas (for the Schwartz approximation of report §2.1)
 
@@ -9,6 +12,8 @@ Generic facts on `ℝ^d` used to approximate an `L¹` Fourier eigenfunction by S
 * approximate identities: `‖f ⋆ k_n - f‖₁ → 0` for `k_n(x) = n^d k(n x)` with `∫ k = 1`;
 * multipliers: `‖m_n f - f‖₁ → 0` for `|m_n| ≤ 1`, `m_n → 1` pointwise;
 * the two combination lemmas needed for `q_n = (η_n g) ⋆ φ_n` and `𝓕 q_n = ς (κ_n ⋆ g) 𝓕 φ_n`. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

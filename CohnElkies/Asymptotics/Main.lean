@@ -1,10 +1,12 @@
-import CohnElkies.Asymptotics.Framework
-import CohnElkies.Asymptotics.Stirling
-import CohnElkies.Admissible.Nonempty
-import CohnElkies.Admissible.Radialization
-import CohnElkies.LowerBound.Main
-import CohnElkies.LowerBound.Balanced
-import CohnElkies.UpperBound.Signs
+module
+
+public import CohnElkies.Asymptotics.Framework
+public import CohnElkies.Asymptotics.Stirling
+public import CohnElkies.Admissible.Nonempty
+public import CohnElkies.Admissible.Radialization
+public import CohnElkies.LowerBound.Main
+public import CohnElkies.LowerBound.Balanced
+public import CohnElkies.UpperBound.Signs
 
 /-!
 # Theorem 1.1 of the report: the exponential rate of the Cohn–Elkies bound
@@ -17,6 +19,8 @@ bounds: `sharpAsymptotics` gives `inf_{f ∈ 𝒜_d} (f(0)/𝓕f(0))^{1/d}/√d 
 `LP_d^{1/d} → √(e/(2π))`, `log (LP_d)/d → (1/2) log (e/(2π))` and
 `log₂ (LP_d)/d → -(1/2) log₂ (2π/e)`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

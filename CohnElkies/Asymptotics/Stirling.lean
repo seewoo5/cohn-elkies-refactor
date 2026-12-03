@@ -1,6 +1,8 @@
-import CohnElkies.Radial
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Stirling
-import CohnElkiesForMathlib.Topology.Sequences
+module
+
+public import CohnElkies.Radial
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Stirling
+public import CohnElkiesForMathlib.Topology.Sequences
 
 /-!
 # The geometric factor of the Cohn–Elkies bound and Stirling's formula (report (28), (31))
@@ -10,6 +12,8 @@ The normalization `x ↦ x^{1/d}/√d` turning quotients into normalized costs, 
 `v_{2k+1} = π^k 2^{2k+1} k!/(2k+1)!`, and Stirling's formula for the geometric factor:
 `(v_d/2^d)^{1/d} √d → √(2πe)/2` (`tendsto_packingGeometricRoot`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

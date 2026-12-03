@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Trigonometric and hyperbolic trigonometric functions
@@ -31,6 +33,8 @@ This file defines the hyperbolic cotangent `coth x = cosh x / sinh x`, the recip
 
 coth, hyperbolic cotangent, hyperbolic function
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set
 

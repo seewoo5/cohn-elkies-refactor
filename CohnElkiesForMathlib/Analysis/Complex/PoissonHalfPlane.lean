@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # The Poisson kernel and the Poisson integral of the upper half-plane
@@ -14,6 +18,8 @@ integral `π⁻¹ ∫ ((x - z)⁻¹ - x / (1 + x²)) b(x) dx`), the boundary beh
 `P[b](z) → b(x₀)` as `z → x₀` at continuity points of `b`, and the monotone convergence of
 the truncations `P[max b (-n)] → P[b]`.
 -/
+
+@[expose] public section
 
 open Filter InnerProductSpace MeasureTheory Metric Set
 open scoped Real Topology

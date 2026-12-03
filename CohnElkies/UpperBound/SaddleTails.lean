@@ -1,7 +1,9 @@
-import Mathlib.MeasureTheory.Order.Group.Lattice
-import Mathlib.Tactic.NormNum.RealSqrt
-import CohnElkies.UpperBound.GammaPhase
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Mathlib.MeasureTheory.Order.Group.Lattice
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import CohnElkies.UpperBound.GammaPhase
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Tail estimates on the saddle contour (report §4.3, Lemma 4.8)
@@ -11,6 +13,8 @@ uniformity in the polynomial, the central window of the Gaussian approximation (
 and central Gaussian error on both branches), the second-branch damping coercivity, and the
 `SaddleRangeBounds` structure recording the bounds on `P` used on a branch.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

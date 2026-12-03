@@ -1,4 +1,6 @@
-import CohnElkies.SignUncertainty.MellinCancellation
+module
+
+public import CohnElkies.SignUncertainty.MellinCancellation
 
 /-! # The tail-integration operator `T_d` (report Appendix A, (87) and (89))
 
@@ -9,6 +11,8 @@ import CohnElkies.SignUncertainty.MellinCancellation
 continuous (dominated convergence). Tonelli on the large-scale representation gives integrability
 and `‖T_d g‖₁ ≤ ½ ‖g‖₁`, and Fubini, Fourier scaling and the substitution `s = 1/t` give the
 self-Fourier property `𝓕 (T_d g) = T_d g` (report (89)). -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

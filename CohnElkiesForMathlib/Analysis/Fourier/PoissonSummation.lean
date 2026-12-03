@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.Algebra.Module.ZLattice.Summable
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.Analysis.RCLike.Inner
-import Mathlib.LinearAlgebra.BilinearForm.DualLattice
-import CohnElkiesForMathlib.Analysis.Fourier.FourierTransform
+module
+
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Algebra.Module.ZLattice.Summable
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.Fourier.AddCircleMulti
+public import Mathlib.Analysis.RCLike.Inner
+public import Mathlib.LinearAlgebra.BilinearForm.DualLattice
+public import CohnElkiesForMathlib.Analysis.Fourier.FourierTransform
 
 /-!
 # Poisson summation for lattices in `ℝ^d`
@@ -23,6 +25,8 @@ absolutely convergent Fourier series gives the formula for `ℤ^d`.  A general l
 of `ℤ^d` under a linear equivalence `A`, and `Real.fourier_comp_linearEquiv'` transports the
 `ℤ^d`-formula, the Jacobian `|det A|` being the covolume of `Λ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators FourierTransform Real

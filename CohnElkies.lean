@@ -1,9 +1,11 @@
-import CohnElkies.PackingBound
-import CohnElkies.Manuscript
-import CohnElkies.SignUncertainty.Main
-import CohnElkies.SignUncertainty.AppendixA
-import CohnElkies.LowerBound.LogMomentDigamma
-import CohnElkies.LowerBound.PhragmenLindelofMajorization
+module
+
+public import CohnElkies.PackingBound
+public import CohnElkies.Manuscript
+public import CohnElkies.SignUncertainty.Main
+public import CohnElkies.SignUncertainty.AppendixA
+public import CohnElkies.LowerBound.LogMomentDigamma
+public import CohnElkies.LowerBound.PhragmenLindelofMajorization
 
 /-!
 # The Cohn–Elkies linear programming bound: exponential rate and sign uncertainty
@@ -17,5 +19,7 @@ for `A₋(d)` of Cohn–Gonçalves, `A₊(d) < A₋(d)` for every `d ≥ 1`),
 `CohnElkies.LowerBound.LogMomentDigamma` (the log-moment identity (22) of the report, not used by
 the other modules) and `CohnElkies.LowerBound.PhragmenLindelofMajorization` (the alternative proof
 of the Poisson inequality for the strip by Phragmén–Lindelöf, also not used by the other modules)
-import everything else.
+public import everything else.
 -/
+
+@[expose] public section

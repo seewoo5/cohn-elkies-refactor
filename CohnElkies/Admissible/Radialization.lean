@@ -1,4 +1,6 @@
-import CohnElkies.Radialization
+module
+
+public import CohnElkies.Radialization
 
 /-!
 # Radial reduction of the Cohn–Elkies program (report §2.1)
@@ -12,6 +14,8 @@ RadialAdmissible d`: averaging over `O(d)` preserves realness, the sign of `𝓕
 unchanged when `𝒜_d` is replaced by `𝒜_d^rad` (`quotientSet_eq_radial`, `LP_eq_radial`), and so
 is the normalized program (`normalizedProgram_eq_radial`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

@@ -1,4 +1,6 @@
-import CohnElkies.SignUncertainty.Mollifiers
+module
+
+public import CohnElkies.SignUncertainty.Mollifiers
 
 /-! # Schwartz approximation of radial `L¹` eigenfunctions (report §2.1)
 
@@ -14,6 +16,8 @@ functions `g_n` with `𝓕 g_n = ς g_n`, `g_n(0) = 0` and `g_n → h` in `L¹`,
   `ψ₊ = e^{-π|x|²}`, `ψ₋ = (|x|² - d/(4π)) e^{-π|x|²}`).
 The report mollifies with the Gaussian `κ_n`; we mollify with the compactly supported bump `φ_n`
 (see `CohnElkies.SignUncertainty.Mollifiers`). -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

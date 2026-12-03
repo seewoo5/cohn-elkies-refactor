@@ -1,6 +1,8 @@
-import CohnElkies.LowerBound.CappedMajorization
-import CohnElkies.LowerBound.LimitingDensity
-import CohnElkiesForMathlib.Analysis.Complex.PhragmenLindelof
+module
+
+public import CohnElkies.LowerBound.CappedMajorization
+public import CohnElkies.LowerBound.LimitingDensity
+public import CohnElkiesForMathlib.Analysis.Complex.PhragmenLindelof
 
 /-!
 # The Poisson inequality in the strip by Phragmén–Lindelöf (an alternative proof of Lemma 3.2)
@@ -23,6 +25,8 @@ The bounded case `norm_le_exp_integral_P_σ_of_strip_phragmenLindelof` is the st
 `exists_capped_poisson_majorization_phragmenLindelof` re-derive Lemma 3.2 of the report from it.
 Nothing in this module is used by the rest of the development.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

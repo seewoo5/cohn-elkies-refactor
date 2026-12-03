@@ -1,5 +1,7 @@
-import CohnElkies.Radial
-import CohnElkies.SchwartzTools
+module
+
+public import CohnElkies.Radial
+public import CohnElkies.SchwartzTools
 
 /-!
 # The `L¹` norm and the logarithmic profile of a radial eigenfunction (report (13))
@@ -9,6 +11,8 @@ For a radial eigenfunction `g` on `ℝ^d` with profile `G`, the weighted profile
 `∫ φ_g = 0`, `∫ |φ_g| = 1`, and the mass of `g` inside the ball of radius `R` is the mass of `φ_g`
 on `v < 0`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -27,7 +31,7 @@ theorem L1norm_nonneg {d : ℕ} (g : TestFunction d) : 0 ≤ L1norm g :=
 
 theorem L1norm_pos_of_ne_zero {d : ℕ} (g : TestFunction d) (hg : g ≠ 0) : 0 < L1norm g := by
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.mp hg
-  exact integral_pos_of_integrable_nonneg_nonzero g.continuous.norm g.integrable.norm
+  exact integral_pos_of_integrable_nonneg_ne_zero g.continuous.norm g.integrable.norm
     (fun _ ↦ norm_nonneg _) (norm_ne_zero_iff.mpr (by simpa using hx))
 
 /-- Polar integration for a radial test function: `∫ F(g(x)) dx = S_d ∫₀^∞ r^{d-1} F(g(r)) dr`

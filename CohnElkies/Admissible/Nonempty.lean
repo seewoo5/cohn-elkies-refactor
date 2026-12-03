@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Fourier.Convolution
-import CohnElkies.SchwartzTools
+module
+
+public import Mathlib.Analysis.Fourier.Convolution
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import CohnElkies.SchwartzTools
 
 /-!
 # The admissible class is nonempty
@@ -9,6 +13,8 @@ autocorrelation `φ ⋆ φ`, whose Fourier transform `(𝓕 φ)² ≥ 0` is posi
 radial admissible function in every dimension (`autocorrelationAdmissible`, so `𝒜_d^rad ≠ ∅` and
 `𝒜_d ≠ ∅`, `admissible_nonempty`), so the quotient set of the Cohn–Elkies program is nonempty.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -65,7 +71,7 @@ theorem integral_bumpReal_pos (d : ℕ) : 0 < ∫ x : Euclidean d, bumpReal d x 
   have hzero : 0 < bumpReal d (0 : Euclidean d) := by
     unfold bumpReal
     simpa using expNegInvGlue.pos_of_pos (by norm_num : (0 : ℝ) < 1)
-  exact integral_pos_of_integrable_nonneg_nonzero (by unfold bumpReal; fun_prop) hint
+  exact integral_pos_of_integrable_nonneg_ne_zero (by unfold bumpReal; fun_prop) hint
     (fun _ ↦ expNegInvGlue.nonneg _) hzero.ne'
 
 /-- The autocorrelation `φ ⋆ φ` of the flat bump: the witness for `𝒜_d ≠ ∅`. -/

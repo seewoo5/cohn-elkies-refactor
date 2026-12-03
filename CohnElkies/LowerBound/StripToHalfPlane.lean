@@ -1,5 +1,8 @@
-import CohnElkies.LowerBound.GammaBoundary
-import CohnElkiesForMathlib.Analysis.Complex.PoissonHalfPlane
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import CohnElkies.LowerBound.GammaBoundary
+public import CohnElkiesForMathlib.Analysis.Complex.PoissonHalfPlane
 
 /-!
 # The conformal transfer between the strip and the upper half-plane (report, proof of Lemma 3.2)
@@ -16,6 +19,8 @@ A boundary datum `b` on the lower edge becomes the half-plane datum `x ↦ b((2�
 measure `ℓ⁻¹ P_σ((s - y)/ℓ) dy` of the strip; its total mass is `M_σ = (1 - σ)/2`, and the
 complementary upper-edge mass is `(1 + σ)/2`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real Topology

@@ -1,4 +1,7 @@
-import CohnElkies.UpperBound.Residues
+module
+
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import CohnElkies.UpperBound.Residues
 
 /-!
 # The profiles `f₊`, `f₋` are Schwartz functions (report §4.1, Lemma 4.3)
@@ -9,6 +12,8 @@ the vertical contour moved into the right half-plane, derivatives of the contour
 the origin, and the Schwartz decay, giving the test functions `fPlusSchwartz`,
 `fMinusSchwartz` (and `f_PSchwartz` for a general saddle polynomial).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

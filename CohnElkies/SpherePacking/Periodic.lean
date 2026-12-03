@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import CohnElkies.SpherePacking.Basic
-import CohnElkiesForMathlib.Topology.Algebra.InfiniteSum.ENat
+module
+
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import CohnElkies.SpherePacking.Basic
+public import CohnElkiesForMathlib.Topology.Algebra.InfiniteSum.ENat
 
 /-!
 # Periodic sphere packings: counting centers and the density formula
@@ -11,6 +13,8 @@ finitely many centers, the centers inside a fundamental domain of `Λ` are in bi
 `centerOrbitCardinality * vol (ball (separation / 2)) / covol Λ`.  As a consequence the periodic
 packing constant is already attained by packings of separation `1`.
 -/
+
+@[expose] public section
 
 section
 open scoped Real

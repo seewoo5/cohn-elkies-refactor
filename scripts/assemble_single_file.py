@@ -3,10 +3,12 @@
 `RefactoringPlan.md`) from the module trees `CohnElkiesForMathlib/` and `CohnElkies/`.
 
 Modules are concatenated in topological (import) order, each wrapped in a `section` named after
-it, with their `import` lines removed. The file imports the union of the modules' imports from
-outside the project, without those implied by others (the import graph of the dependencies is
-read from their sources in `.lake/packages`). Duplicate `private` declaration names across modules
-would clash in a single file and abort the assembly.
+it, with their header (`module`, imports, `@[expose] public section`) removed; the file is itself a
+module whose content is one `@[expose] public section`. It publicly imports the union of the
+modules' imports from outside the project, without those re-exported by others (the import graph
+of the dependencies is read from their sources in `.lake/packages`; a module re-exports only its
+`public import`s, a non-module file all its imports). Duplicate `private` declaration names across
+modules would clash in a single file and abort the assembly.
 
 Run from the project root: `python3 scripts/assemble_single_file.py`.
 """
@@ -32,8 +34,9 @@ def module_path(name):
 
 
 def header_imports(path):
-    """The modules imported by the header of the file `path` (comments, `module` allowed)."""
-    result, in_comment = [], False
+    """The modules re-exported by the header of the file `path` (comments, `module` allowed): the
+    `public import`s of a module, all imports of a non-module file."""
+    result, in_comment, is_module = [], False, False
     for l in open(path, encoding='utf-8'):
         s = l.strip()
         if in_comment:
@@ -41,8 +44,11 @@ def header_imports(path):
         elif s.startswith('/-') and not s.startswith(('/-!', '/--')):
             in_comment = '-/' not in s[2:]
         elif mm := IMPORT_RE.match(s):
-            result.append(mm.group(1))
-        elif s and not s.startswith('--') and s.split()[0] not in ('module', 'prelude'):
+            if not is_module or s.split()[:2] == ['public', 'import']:
+                result.append(mm.group(1))
+        elif s.split()[:1] == ['module']:
+            is_module = True
+        elif s and not s.startswith('--') and s.split()[0] != 'prelude':
             break
     return result
 
@@ -63,7 +69,7 @@ def dependency_imports(name):
 
 
 def implied(name):
-    """The modules transitively imported by the dependency module `name`."""
+    """The modules transitively re-exported by the dependency module `name`."""
     seen, stack = set(), [name]
     while stack:
         for dep in dependency_imports(stack.pop()):
@@ -77,7 +83,8 @@ imports = {}
 for lib in LIBS:
     for f in glob.glob(os.path.join(ROOT, lib, '**', '*.lean'), recursive=True):
         name = module_name(f)
-        imports[name] = [l.split()[1] for l in open(f, encoding='utf-8') if l.startswith('import ')]
+        imports[name] = [mm.group(1) for l in open(f, encoding='utf-8')
+                         if (mm := IMPORT_RE.match(l))]
 
 order, done = [], set()
 
@@ -115,10 +122,12 @@ external = sorted(d for d in external if not any(d in closures[e] for e in exter
 out = ['/-', 'Refactored single-file version of `SpherePacking.lean` (OpenAI, ten-proofs).',
        'Assembled automatically from the modules of `CohnElkiesForMathlib/` and `CohnElkies/`',
        '(each module wrapped in a section named after it) by `scripts/assemble_single_file.py`;',
-       'see `RefactoringResult.md`.', '-/'] + [f'import {d}' for d in external] + ['']
+       'see `RefactoringResult.md`.', '-/', 'module', ''] + [f'public import {d}' for d in external]
+out += ['', '@[expose] public section', '']
+HEADER = ('module', '@[expose] public section')
 for m in order:
     body = [l for l in open(module_path(m), encoding='utf-8').read().split('\n')
-            if not l.startswith('import ')]
+            if not IMPORT_RE.match(l) and l not in HEADER]
     while body and body[0].strip() == '':
         body.pop(0)
     while body and body[-1].strip() == '':

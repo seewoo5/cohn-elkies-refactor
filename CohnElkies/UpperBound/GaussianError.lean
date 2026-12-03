@@ -1,4 +1,6 @@
-import CohnElkies.UpperBound.SaddleTails
+module
+
+public import CohnElkies.UpperBound.SaddleTails
 
 /-!
 # The full-line Gaussian error (report §4.3, Lemma 4.8, (74)–(75))
@@ -9,6 +11,8 @@ Gaussian integrands, and the conclusion: on both branches the source integral is
 integral up to a relative error `< 1` for all large `d`
 (`eventually_firstBranch_fullGaussianError`, `eventually_secondBranch_fullGaussianError`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

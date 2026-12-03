@@ -1,8 +1,11 @@
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import CohnElkies.Parameters
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Basic
+module
+
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import CohnElkies.Parameters
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The Gamma envelope `E_λ` and the Mellin data of the saddle-point pair (report §4.1)
@@ -14,6 +17,8 @@ Mellin data `M_P(z) = E_λ(i(z - λ)) P(i(z - λ)/λ)` of a saddle polynomial `P
 (`IsSaddlePolynomial`, satisfied by `P₊`, `P₋`, `P₀`), the poles `z = -2n` of `M_P` with their
 residues `poleResidue`, and the decomposition of `M_P` near a pole.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

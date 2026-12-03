@@ -4,38 +4,48 @@ Assembled automatically from the modules of `CohnElkiesForMathlib/` and `CohnElk
 (each module wrapped in a section named after it) by `scripts/assemble_single_file.py`;
 see `RefactoringResult.md`.
 -/
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.Algebra.Module.ZLattice.Summable
-import Mathlib.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Complex.AbsMax
-import Mathlib.Analysis.Complex.JensenFormula
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.Analysis.Fourier.Convolution
-import Mathlib.Analysis.InnerProductSpace.NormDet
-import Mathlib.Analysis.MellinInversion
-import Mathlib.Analysis.Normed.Module.WeakDual
-import Mathlib.Analysis.RCLike.Inner
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.LinearAlgebra.BilinearForm.DualLattice
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.MeasureTheory.Measure.SeparableMeasure
-import Mathlib.MeasureTheory.Order.Group.Lattice
-import Mathlib.Probability.Moments.ComplexMGF
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Topology.Algebra.Star.Unitary
-import Mathlib.Topology.Instances.ENat
+module
+
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Algebra.Module.ZLattice.Summable
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.Complex.AbsMax
+public import Mathlib.Analysis.Complex.JensenFormula
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+public import Mathlib.Analysis.Fourier.AddCircleMulti
+public import Mathlib.Analysis.Fourier.Convolution
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.MellinInversion
+public import Mathlib.Analysis.Normed.Module.WeakDual
+public import Mathlib.Analysis.RCLike.Inner
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.LinearAlgebra.BilinearForm.DualLattice
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+public import Mathlib.MeasureTheory.Integral.Layercake
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.MeasureTheory.Measure.SeparableMeasure
+public import Mathlib.MeasureTheory.Order.Group.Lattice
+public import Mathlib.Probability.Moments.ComplexMGF
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.Topology.Instances.ENat
+
+@[expose] public section
 
 /-! ## Module `CohnElkiesForMathlib.Analysis.Complex.PhragmenLindelof` -/
 
@@ -51,6 +61,7 @@ preconnected open set for a continuous function `N` on the closure that agrees w
 in a horizontal strip `{z | a < im z < b}`; it strengthens `PhragmenLindelof.horizontal_strip`,
 which requires `f` to extend continuously.
 -/
+
 
 open Asymptotics Bornology Complex Filter Function MeasureTheory Metric Set
 open scoped Filter Real Topology
@@ -258,6 +269,7 @@ integral `π⁻¹ ∫ ((x - z)⁻¹ - x / (1 + x²)) b(x) dx`), the boundary beh
 `P[b](z) → b(x₀)` as `z → x₀` at continuity points of `b`, and the monotone convergence of
 the truncations `P[max b (-n)] → P[b]`.
 -/
+
 
 open Filter InnerProductSpace MeasureTheory Metric Set
 open scoped Real Topology
@@ -735,6 +747,7 @@ developed in `CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Basic`.
   `closedBall z r ⊆ U`.
 -/
 
+
 open Filter MeasureTheory Metric Real Set Topology
 
 /-!
@@ -903,6 +916,7 @@ understood through the truncations `EReal.truncateToReal a ∘ u`, `a : ℝ`.
   preconnected set, with the boundary condition `limsup u (𝓝[Ω] ζ) ≤ 0` at every boundary point.
 -/
 
+
 open Filter InnerProductSpace MeasureTheory Metric Real Set Topology
 
 namespace SubharmonicOn
@@ -1001,9 +1015,9 @@ theorem _root_.AnalyticOnNhd.subharmonicOn_log_enorm {f : ℂ → ℂ} (hU : IsO
     (hf : AnalyticOnNhd ℂ f U) : SubharmonicOn (fun z ↦ ENNReal.log ‖f z‖ₑ) U := by
   have husc : UpperSemicontinuousOn (fun z ↦ ENNReal.log ‖f z‖ₑ) U :=
     (ENNReal.continuous_log.comp_continuousOn
-      (continuous_enorm.comp_continuousOn hf.continuousOn)).upperSemicontinuousOn
+      (continuous_eNorm.comp_continuousOn hf.continuousOn)).upperSemicontinuousOn
   have hne : ∀ z ∈ U, ENNReal.log ‖f z‖ₑ ≠ ⊤ := fun z _ ↦
-    ENNReal.log_eq_top_iff.not.2 enorm_ne_top
+    ENNReal.log_eq_top_iff.not.2 eNorm_ne_top
   refine ⟨husc, hne, fun z hz ↦ ?_⟩
   filter_upwards [(eventually_closedBall_subset (hU.mem_nhds hz)).filter_mono nhdsWithin_le_nhds,
     self_mem_nhdsWithin] with r hcb (hr : 0 < r) a
@@ -1014,7 +1028,7 @@ theorem _root_.AnalyticOnNhd.subharmonicOn_log_enorm {f : ℂ → ℂ} (hU : IsO
   have hsph : sphere z |r| ⊆ U := sphere_subset_closedBall.trans hcb
   -- Jensen's formula: `log ‖f z‖ ≤ ⨍ log ‖f ·‖`, as the divisor term is nonnegative
   have hjensen : Real.log ‖f z‖ ≤ circleAverage (fun w ↦ Real.log ‖f w‖) z r := by
-    rw [hfr.circleAverage_log_norm hr.ne' hfz]
+    rw [hfr.circleAverage_log_norm hfz]
     refine le_add_of_nonneg_left (finsum_nonneg fun w ↦ ?_)
     by_cases hw : w ∈ closedBall z |r|
     · refine mul_nonneg (mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hfr w) ?_
@@ -1216,6 +1230,7 @@ principle to `u - P[bₙ]` for the truncations `bₙ = max b (-n)`, which are bo
 letting `n → ∞`.
 -/
 
+
 open Filter InnerProductSpace MeasureTheory Metric Set Topology
 
 /-!
@@ -1294,6 +1309,7 @@ theorem harmonicOnNhd_logNormRatio (x₀ : ℝ) :
 
 /-- `‖w‖ ≤ ‖w + 2i‖` for `Im w ≥ 0`, as `‖w + 2i‖² = ‖w‖² + 4 Im w + 4`. -/
 theorem norm_le_norm_add_two_mul_I {w : ℂ} (hw : 0 ≤ w.im) : ‖w‖ ≤ ‖w + 2 * I‖ := by
+  rw [norm_def, norm_def]
   refine Real.sqrt_le_sqrt ?_
   simp only [normSq_apply, add_re, add_im, mul_re, mul_im, I_re, I_im, re_ofNat, im_ofNat]
   linarith
@@ -1522,6 +1538,7 @@ An even function integrable on `(0, ∞)` is integrable on `ℝ` (`MeasureTheory
 and `e^{-ax} |log x|`, `e^{-ax} |log (x / 2)|` are integrable on `(0, ∞)`.
 -/
 
+
 open Filter MeasureTheory Real Set
 open scoped Topology
 
@@ -1652,6 +1669,7 @@ This file defines the hyperbolic cotangent `coth x = cosh x / sinh x`, the recip
 
 coth, hyperbolic cotangent, hyperbolic function
 -/
+
 
 open Filter MeasureTheory Set
 
@@ -1928,6 +1946,7 @@ zero against every Schwartz function, hence against every smooth compactly suppo
   supported Fourier transform and compact support vanishes (a.e., resp. everywhere if continuous).
 -/
 
+
 open MeasureTheory Set
 open scoped FourierTransform Real RealInnerProductSpace Topology
 open Complex (I)
@@ -2128,6 +2147,7 @@ Fréchet–Riesz isometry `InnerProductSpace.toDual`.
   `‖y‖ ≤ C`.
 -/
 
+
 open Filter Topology TopologicalSpace
 open scoped InnerProductSpace
 
@@ -2280,6 +2300,7 @@ truncations converge pointwise (`Real.inner_toLp_indicator_fourierChar_toLp`), h
   Fourier transform do not concentrate on a ball.
 -/
 
+
 open Filter MeasureTheory Set
 open scoped ENNReal FourierTransform InnerProductSpace RealInnerProductSpace Topology
 
@@ -2414,15 +2435,15 @@ theorem not_tendsto_setIntegral_norm_compl_closedBall_of_fourier_eq_mul [Nontriv
   have h5 : ∀ x, x ∉ B → G x = 0 := by
     have hae : G =ᵐ[volume.restrict Bᶜ] 0 := by
       have hfatou := lintegral_liminf_le (μ := volume.restrict Bᶜ) (u := atTop)
-        fun n ↦ (hcont n).measurable.enorm
+        fun n ↦ (hcont n).measurable.eNorm
       have hzero : Tendsto (fun n ↦ ∫⁻ x in Bᶜ, ‖f n x‖ₑ) atTop (𝓝 0) := by
         have : ∀ n, ∫⁻ x in Bᶜ, ‖f n x‖ₑ = ENNReal.ofReal (∫ x in Bᶜ, ‖f n x‖) := fun n ↦
-          (ofReal_integral_norm_eq_lintegral_enorm (hf n).integrableOn).symm
+          (ofReal_integral_norm_eq_lintegral_eNorm (hf n).integrableOn).symm
         simp_rw [this]
         simpa using ENNReal.tendsto_ofReal hδ
       simp_rw [show ∀ x, liminf (fun n ↦ ‖f n x‖ₑ) atTop = ‖G x‖ₑ from
-        fun x ↦ (hlim x).enorm.liminf_eq, hzero.liminf_eq, nonpos_iff_eq_zero,
-        lintegral_eq_zero_iff' hG.measurable.enorm.aemeasurable] at hfatou
+        fun x ↦ (hlim x).eNorm.liminf_eq, hzero.liminf_eq, nonpos_iff_eq_zero,
+        lintegral_eq_zero_iff' hG.measurable.eNorm.aemeasurable] at hfatou
       filter_upwards [hfatou] with x hx
       simpa using hx
     exact fun x hx ↦ Measure.eqOn_open_of_ae_eq hae
@@ -2529,6 +2550,7 @@ section CohnElkiesForMathlib_Analysis_Fourier_FourierTransform
 `Real.fourier_comp_linearEquiv'` is the case `W = V`, where `LinearMap.normDet A = |det A|`.
 -/
 
+
 open MeasureTheory
 open scoped FourierTransform Real
 open Complex (I)
@@ -2559,7 +2581,7 @@ theorem fourier_comp_linearEquiv (A : W ≃ₗ[ℝ] V) (f : V → E) (w : W) :
     have h := (A : W →ₗ[ℝ] V).euclideanHausdorffMeasure_image_eq_normDet_mul_volume (A ⁻¹' s)
     rw [A.finrank_eq, InnerProductSpace.euclideanHausdorffMeasure_eq_volume, LinearEquiv.coe_coe,
       Set.image_preimage_eq s A.surjective] at h
-    rw [hemb.map_apply, Measure.smul_apply, smul_eq_mul, h, ← mul_assoc,
+    rw [hemb.map_apply, smul_apply, smul_eq_mul, h, ← mul_assoc,
       ENNReal.ofReal_inv_of_pos hpos,
       ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hpos).ne' ENNReal.ofReal_ne_top, one_mul]
   rw [fourier_eq', fourier_eq']
@@ -2595,6 +2617,7 @@ section CohnElkiesForMathlib_Analysis_Fourier_FourierTransformDeriv
 A function `g : ℝ → ℂ` with two integrable derivatives has an integrable Fourier transform, since
 `𝓕 g (t) = O((1 + t²)⁻¹)` (`Real.integrable_fourierIntegral_of_deriv_deriv`).
 -/
+
 
 open MeasureTheory Real
 open scoped FourierTransform
@@ -2662,6 +2685,7 @@ absolutely convergent Fourier series gives the formula for `ℤ^d`.  A general l
 of `ℤ^d` under a linear equivalence `A`, and `Real.fourier_comp_linearEquiv'` transports the
 `ℤ^d`-formula, the Jacobian `|det A|` being the covolume of `Λ`.
 -/
+
 
 open MeasureTheory
 open scoped BigOperators FourierTransform Real
@@ -3364,6 +3388,7 @@ section CohnElkiesForMathlib_Analysis_SpecialFunctions_FrullaniIntegral
   Frullani integrals.
 -/
 
+
 open Filter MeasureTheory Real Set
 open scoped Topology
 
@@ -3487,7 +3512,7 @@ theorem hasDerivAt_segment (z w : ℂ) (s : ℝ) :
     HasDerivAt (segment z w) (w - z) s := by
   have hcomplex : HasDerivAt (fun q : ℂ ↦ z + q * (w - z)) (w - z) (s : ℂ) := by
     convert! (hasDerivAt_const (s : ℂ) z).add ((hasDerivAt_id (s : ℂ)).mul_const (w - z)) using 1
-    all_goals simp
+    simp
   exact hcomplex.comp_ofReal
 
 theorem intervalIntegral_cexp_segment (z w : ℂ) {x : ℝ} (hx : x ≠ 0) :
@@ -3915,6 +3940,7 @@ residues `Res_{z = -n} Γ = (-1)^n / n!` and `Res_{z = -2n} Γ(z/2) = 2 (-1)^n /
 `(z + n) Γ(z)`), and the meromorphy of `z ↦ Γ(z / 2)`.
 -/
 
+
 open Filter MeasureTheory Real Set
 open scoped Topology
 
@@ -4037,6 +4063,7 @@ From the reflection formula `Γ(z) Γ(1 - z) = π / sin (π z)`:
 `Γ(1 + ix) Γ(1 - ix) = π x / sinh (π x)`; the quotient of the first two reads
 `log ‖Γ(ix)‖ - log ‖Γ(1/2 + ix)‖ = ½ log (coth (π|x|) / |x|)`.
 -/
+
 
 open Real
 open Complex (I)
@@ -4168,6 +4195,7 @@ with `(log ∘ Γ)' x`. We prove the recurrence `ψ(x + 1) = ψ(x) + 1/x`, the b
 `ψ(m) = lim (log n - ∑_{k ≤ n} (m + k)⁻¹)` and the continuity of `ψ` on `(0, ∞)`.
 -/
 
+
 open Filter Real Set
 open scoped Topology
 
@@ -4258,7 +4286,7 @@ theorem tendsto_digamma_sub_log_atTop :
       simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub tendsto_inv_atTop_zero
     have hlog : Tendsto (fun x : ℝ ↦ log (1 - x⁻¹)) atTop (𝓝 (0 : ℝ)) := by
       convert! (continuousAt_log one_ne_zero).tendsto.comp hargument using 1
-      all_goals simp
+      simp
     refine hlog.congr' ?_
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
     rw [← log_div (by linarith) (by linarith)]
@@ -4362,6 +4390,7 @@ approximant is Gauss's integrand minus `e^{-nt} g(t)` with the remainder
 error term is therefore at most `(m + 1) / n` in absolute value, and letting `n → ∞` gives the
 integral representation (and the integrability of Gauss's integrand).
 -/
+
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -4544,6 +4573,7 @@ section CohnElkiesForMathlib_Analysis_SpecialFunctions_Stirling
 (`Stirling.tendsto_log_factorial_div_sub_log`), from `Stirling.tendsto_stirlingSeq_sqrt_pi`.
 -/
 
+
 open Filter Real
 open scoped Nat Topology
 
@@ -4590,6 +4620,7 @@ homomorphism of the compact group, which preserves every Haar measure by
 `MonoidHom.measurePreserving`.
 -/
 
+
 namespace MeasureTheory.Measure
 
 /-- A Haar measure on a compact group is right invariant (compact groups are unimodular). -/
@@ -4628,6 +4659,7 @@ constants, reindexing along injective, surjective and bijective maps, sums over 
 over pairwise disjoint unions, and `(⋃ i, s i).encard = ∑' i, (s i).encard` for pairwise disjoint
 families of sets.
 -/
+
 
 namespace ENat
 
@@ -4717,6 +4749,7 @@ section CohnElkiesForMathlib_Topology_Sequences
 even and its odd subsequence converge to `x`.
 -/
 
+
 open Filter
 open scoped Topology
 
@@ -4750,6 +4783,7 @@ occurring in definitions (e.g. the `Nat.AtLeastTwo 2` instance behind the numera
 auxiliary constants `foo._proof_n` that are shared *within a file*; the comparator compares the
 challenge and the solution constant by constant, so the definitions must elaborate to exactly the
 same terms, auxiliary names included. -/
+
 
 section ComparatorDefinitions
 
@@ -4960,7 +4994,7 @@ theorem admissible_zero_pos {d : ℕ} (f : Admissible d) : 0 < (f.function 0).re
     simpa using h
   rw [h]
   refine lt_of_lt_of_eq ?_ (integral_re (𝓕 f.function).integrable)
-  exact integral_pos_of_integrable_nonneg_nonzero
+  exact integral_pos_of_integrable_nonneg_ne_zero
     (Complex.continuous_re.comp (𝓕 f.function).continuous) (𝓕 f.function).integrable.re
     f.fourier_nonneg f.fourier_zero_pos.ne'
 
@@ -5059,6 +5093,7 @@ Shared infrastructure of both bounds:
   is integrable together with its Fourier transform (used for the Mellin transforms on the lines
   `Re z = κ`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -5347,6 +5382,7 @@ radial admissible function in every dimension (`autocorrelationAdmissible`, so `
 `𝒜_d ≠ ∅`, `admissible_nonempty`), so the quotient set of the Cohn–Elkies program is nonempty.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -5402,7 +5438,7 @@ theorem integral_bumpReal_pos (d : ℕ) : 0 < ∫ x : Euclidean d, bumpReal d x 
   have hzero : 0 < bumpReal d (0 : Euclidean d) := by
     unfold bumpReal
     simpa using expNegInvGlue.pos_of_pos (by norm_num : (0 : ℝ) < 1)
-  exact integral_pos_of_integrable_nonneg_nonzero (by unfold bumpReal; fun_prop) hint
+  exact integral_pos_of_integrable_nonneg_ne_zero (by unfold bumpReal; fun_prop) hint
     (fun _ ↦ expNegInvGlue.nonneg _) hzero.ne'
 
 /-- The autocorrelation `φ ⋆ φ` of the flat bump: the witness for `𝒜_d ≠ ∅`. -/
@@ -5513,6 +5549,7 @@ dominated family of Schwartz functions (`schwartzAverage`). The radial reduction
 Cohn–Elkies program is in `CohnElkies.Admissible.Radialization`, the sign-uncertainty application
 in `CohnElkies.SignUncertainty.Radialization`.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -6125,6 +6162,7 @@ unchanged when `𝒜_d` is replaced by `𝒜_d^rad` (`quotientSet_eq_radial`, `L
 is the normalized program (`normalizedProgram_eq_radial`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -6243,6 +6281,7 @@ above it (`ConstructivePrimalUpperBound`, in practice an ordered `ε`-constructi
 `OrderedEpsilonUpperConstruction`) force `normalizedProgram d → 1/π`.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -6326,6 +6365,7 @@ test function, polar integration `∫ f(x) |x|^{s-d} dx = S_d · M g(s)` with th
 as a Schwartz function on `ℝ` (smoothness, decay, Mellin convergence for `Re s > -2` when
 `f(0) = 0`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -6477,7 +6517,7 @@ theorem radialProfile_quadratic_bound {d : ℕ} (hd : 0 < d) (f : TestFunction d
   have hsmooth : ContDiffOn ℝ (2 : ℕ∞) (radialProfile hd f) (Icc (0 : ℝ) 1) :=
     (radialProfile_smooth hd f 2).contDiffOn
   obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := radialProfile hd f) (a := (0 : ℝ))
-    (b := (1 : ℝ)) (n := 1) zero_le_one hsmooth
+    (b := (1 : ℝ)) (n := 1) hsmooth
   refine ⟨C, fun r hr hrone ↦ ?_⟩
   have hderivWithin : derivWithin (radialProfile hd f) (Icc (0 : ℝ) 1) 0 = 0 := by
     rw [DifferentiableAt.derivWithin ((radialProfile_smooth hd f 1).differentiable one_ne_zero 0)
@@ -6541,6 +6581,7 @@ The normalization `x ↦ x^{1/d}/√d` turning quotients into normalized costs, 
 `v_{2k+1} = π^k 2^{2k+1} k!/(2k+1)!`, and Stirling's formula for the geometric factor:
 `(v_d/2^d)^{1/d} √d → √(2πe)/2` (`tendsto_packingGeometricRoot`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -6727,6 +6768,7 @@ transform, the Gaussian pairing `Φ_f(a) = ∫ f(x) e^{-a|x|²} dx` and the func
 on the critical line `Re z = d/2` (`radialMellinMultiplier`), together with the strip version used
 by the lower bound (`radial_fourier_mellin_strip`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -6982,6 +7024,7 @@ For a radial eigenfunction `g` on `ℝ^d` with profile `G`, the weighted profile
 on `v < 0`.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -6999,7 +7042,7 @@ theorem L1norm_nonneg {d : ℕ} (g : TestFunction d) : 0 ≤ L1norm g :=
 
 theorem L1norm_pos_of_ne_zero {d : ℕ} (g : TestFunction d) (hg : g ≠ 0) : 0 < L1norm g := by
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.mp hg
-  exact integral_pos_of_integrable_nonneg_nonzero g.continuous.norm g.integrable.norm
+  exact integral_pos_of_integrable_nonneg_ne_zero g.continuous.norm g.integrable.norm
     (fun _ ↦ norm_nonneg _) (norm_ne_zero_iff.mpr (by simpa using hx))
 
 /-- Polar integration for a radial test function: `∫ F(g(x)) dx = S_d ∫₀^∞ r^{d-1} F(g(r)) dr`
@@ -7192,6 +7235,7 @@ the bound `|Z(x - id/2)| ≤ |Γ-ratio|` on the lower edge obtained from the Mel
 equation, and the Fourier representation of `Z` on the shifted lines (used for the Poisson
 majorization).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -7707,6 +7751,7 @@ the upper half-plane and the regularized holomorphic Schwarz kernel `K'_ℓ` of 
 bounds, continuity and derivative on the two boundary half-lines.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -7767,7 +7812,7 @@ theorem Q_σ_hasDerivAt {σ : ℝ} (hbelow : -1 < σ) (habove : σ < 1) (T : ℝ
     convert! (((hasDerivAt_exp (π * T / 2)).comp T
       (((hasDerivAt_id T).const_mul π).div_const 2)).sub_const (cos (θ σ))).div_const
       (sin (θ σ)) using 1
-    all_goals simp [mul_comm]
+    simp [mul_comm]
   convert! ((hasDerivAt_arctan _).comp T hderiv).div_const π using 1
   unfold P_σ
   rw [cosh_eq, exp_neg]
@@ -7860,7 +7905,7 @@ theorem Q_σ_centered_hasDerivAt {σ : ℝ} (hbelow : -1 < σ) (habove : σ < 1)
   have hplus := (Q_σ_hasDerivAt hbelow habove (x + r)).comp x ((hasDerivAt_id x).add_const r)
   have hminus := (Q_σ_hasDerivAt hbelow habove (x - r)).comp x ((hasDerivAt_id x).sub_const r)
   convert! hplus.sub hminus using 1
-  all_goals simp
+  simp
 
 theorem Q_σ_centered_antitoneOn {σ : ℝ} (hbelow : -1 < σ) (habove : σ < 1) {r : ℝ} (hr : 0 ≤ r) :
     AntitoneOn (fun s : ℝ ↦ Q_σ σ (s + r) - Q_σ σ (s - r)) (Ici (0 : ℝ)) := by
@@ -8070,7 +8115,7 @@ theorem K'_ℓ_hasDerivAt_deriv {ℓ : ℝ} (hℓ : 0 < ℓ) {z : ℂ}
       (I * (ℓ : ℂ))).const_mul (π : ℂ)).div_const (2 * (ℓ : ℂ))
     unfold stripConformalMap
     convert! haffine.cexp using 1
-    all_goals simp
+    simp
   have hratio := (hexp.add_const 1).div (hexp.sub_const 1) hden
   have hkernel := (((hratio.const_mul I).div_const 4).div_const (ℓ : ℂ)).add_const
     ((if 0 ≤ y then I else -I) / (4 * ℓ : ℂ))
@@ -8245,6 +8290,7 @@ explicit forms in even and odd dimensions via the Gamma recurrences (7), the cor
 of the rescaled boundary function, and the Riemann-sum comparison `f_T(x) = log sqrt(1 + x²)`
 with its midpoint/left error terms and endpoint phase (report, proof of Lemma 3.3).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -9079,7 +9125,7 @@ theorem lowerRiemannLogPrimitive_hasDerivAt {T : ℝ} (hT : T ≠ 0) (x : ℝ) :
 theorem integral_f_T {T : ℝ} (hT : T ≠ 0) :
     -(∫ x in (0 : ℝ)..1, f_T T x) = 1 + lowerEndpointPhase T := by
   have hmono : MonotoneOn (f_T T) ([[0, 1]] : Set ℝ) := by
-    simpa using (f_T_monotoneOn hT).mono fun _ hx ↦ hx.1
+    simpa using (f_T_monotoneOn hT).mono (Icc_subset_Ici_self : Icc (0 : ℝ) 1 ⊆ Ici 0)
   have ha : 0 < |T| / 2 := half_pos (abs_pos.mpr hT)
   have hatan : arctan (1 / (|T| / 2)) = π / 2 - arctan (|T| / 2) := by
     simpa [one_div] using Real.arctan_inv_of_pos ha
@@ -9116,6 +9162,7 @@ A boundary datum `b` on the lower edge becomes the half-plane datum `x ↦ b((2�
 measure `ℓ⁻¹ P_σ((s - y)/ℓ) dy` of the strip; its total mass is `M_σ = (1 - σ)/2`, and the
 complementary upper-edge mass is `(1 + σ)/2`.
 -/
+
 
 namespace CohnElkies
 open scoped Real Topology
@@ -9444,6 +9491,7 @@ Poisson inequality for the strip is proved in `CohnElkies.LowerBound.CappedMajor
 comparison of the strip Poisson kernel with its value at the centre.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -9656,7 +9704,7 @@ theorem P_σ_tendsto_zero_bottom_of_ne {T : ℝ} (hT : T ≠ 0) :
     norm_num
     linarith
   convert hcontinuous.tendsto using 1
-  all_goals simp [P_σ, θ]
+  simp [P_σ, θ]
 
 /-- Comparison with the central kernel: any `c > 0` with `c cosh(πT/2) ≤ cosh(πT/2) - cos θ_σ`
 gives `P_σ(T) ≤ P_0(T)/c`. -/
@@ -9766,6 +9814,7 @@ proves the linear bound on `h_{λ,D}`. An alternative proof of the principle, by
 Phragmén–Lindelöf principle in the strip, is in
 `CohnElkies.LowerBound.PhragmenLindelofMajorization`.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -10031,6 +10080,7 @@ distribution `πx/sinh(πx)` (via `Γ(1 + ix) Γ(1 - ix)`), and the endpoint exp
 kernel (Frullani integrals); its sharp coefficient is eventually negative
 (`eventually_lowerPoissonEndpointSharpCoefficient_neg`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -10830,6 +10880,7 @@ split into a core and a logarithmic tail. The upshot is an integrable majorant o
 line `Im z = -σ d/2` with total mass at most `1/2 + o(1)`, uniformly for large `d`
 (`exists_H_σ_integrable_majorant`, `norm_Z_g_le_exp_H_σ`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -11943,6 +11994,7 @@ hence (`eventually_not_nonneg_outside`) no radial eigenfunction vanishing at the
 nonnegative outside that ball, which is Proposition 3.7 in the form `uniformAntiFourierSignRadius`.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -11953,7 +12005,7 @@ open Filter MeasureTheory Real Set
 open scoped ENNReal Topology
 
 theorem lowerInverseQuadraticMass_pos : 0 < lowerInverseQuadraticMass :=
-  integral_pos_of_integrable_nonneg_nonzero (x := 0)
+  integral_pos_of_integrable_nonneg_ne_zero (x := 0)
     (continuous_const.div₀ (by fun_prop) fun S ↦ by positivity) inverseQuadraticAbs_integrable
     (fun S ↦ by positivity) (by norm_num)
 
@@ -12041,6 +12093,7 @@ anti-self-Fourier witness of radius `c √d` exists
 to Proposition 3.7 (for general `F ∈ 𝒜_d`, first replace `F` by its rotational average,
 `Admissible.radialize`, in `CohnElkies.Asymptotics.Main`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -12247,6 +12300,7 @@ The regularisation parameters `a₀ = ε²`, `A = log (1/ε)`, `B = ε⁻³`, `Q
 `f₀` (report, Lemma 4.3), with their values on the imaginary axis.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -12407,6 +12461,7 @@ Mellin data `M_P(z) = E_λ(i(z - λ)) P(i(z - λ)/λ)` of a saddle polynomial `P
 (`IsSaddlePolynomial`, satisfied by `P₊`, `P₋`, `P₀`), the poles `z = -2n` of `M_P` with their
 residues `poleResidue`, and the decomposition of `M_P` near a pole.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -13274,6 +13329,7 @@ weighted data, the rectangular contour shift, and the Fourier representation of 
 `f_P` is the Fourier transform of an explicit `L¹` function, is real valued, and its Mellin data
 satisfies the multiplier identity `m_λ X_P = X_{P(-·)}` behind `𝓕 f₋ = f₊` (report (40)).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -14578,6 +14634,7 @@ remainder integral along the Taylor contour `Re z = -(2N + 1)`
 (`f_P_eq_residue_sum_add_remainder`, `fPlus_eq_residue_sum_add_remainder`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -14676,7 +14733,7 @@ theorem gaussianPole_eq_inv_add_slope (n : ℕ) {z : ℂ} (hz : z + (2 * n : ℂ
   rw [saddleGaussianPoleSlope_eq_of_ne hz]
   unfold saddleGaussianPoleRepresentative
   field_simp [hz]
-  all_goals ring
+  ring
 
 /-- The entire part of the Gaussian representative decays like `1 / |t|` on horizontal lines, so
 the horizontal sides of the rectangle do not contribute. -/
@@ -14799,7 +14856,7 @@ theorem weighted_eq_pole_add_correction {r : ℝ} (n : ℕ) {z : ℂ}
   unfold weightedPole saddleGaussianPoleRepresentative poleCorrection
   rw [hdiv]
   field_simp [hz]
-  all_goals ring
+  ring
 
 theorem poleCorrection_eq_sub {r : ℝ} (n : ℕ) {z : ℂ} (hz : z + (2 * n : ℂ) ≠ 0) :
     poleCorrection r n z =
@@ -15086,6 +15143,7 @@ construction and its limit as `ε → 0⁺`: the positive-shell contribution ten
 short-shell contribution tends to the Laplace integral of report (33), which equals `log (π/2)`
 by the Wallis product, so that `α_ε → 1/π` (`tendsto_α_ε`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -15402,6 +15460,7 @@ and third moment (report (46)), the gamma density `μ_{ℓ,η}` and its moments 
 small-radius expansion of `f₊` (Lemma 4.4), the shell phase on the imaginary axis, and the
 truncated residue sum `S_N(y)` of report (78)–(79) with its tail bound.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -16490,9 +16549,8 @@ theorem exists_h_εI_quadratic_remainder {ε : ℝ} (hε : 0 < ε)
     (horder : a₀ε ε ≤ Aε ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Set.Icc (1 : ℝ) 2,
       |h_εI ε x - h_εI ε 1 - (x - 1) * h₁' ε| ≤ C * (x - 1) ^ 2 := by
-  obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := h_εI ε) (n := 1)
-    (by norm_num : (1 : ℝ) ≤ 2)
-    (h_εI_contDiff hε horder (2 : WithTop ℕ∞)).contDiffOn
+  obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := h_εI ε) (a := 1) (b := 2)
+    (n := 1) (h_εI_contDiff hε horder (2 : WithTop ℕ∞)).contDiffOn
   have hwithin : derivWithin (h_εI ε) (Set.Icc (1 : ℝ) 2) 1 = h₁' ε :=
     ((h_εI_hasDerivAt hε horder 1).hasDerivWithinAt.derivWithin
       ((uniqueDiffOn_Icc (by norm_num : (1 : ℝ) < 2)) 1 (by constructor <;> norm_num))).trans
@@ -16806,6 +16864,7 @@ exponent `D(u, T) = D_γ + D_B - D_s` of the contour `z = λ(1 + u) - iλT` (rep
 first-branch lower bound `D ≥ 2ε D_γ` (report (49)), and the identity for the shell phase on the
 shifted contour.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -17266,6 +17325,7 @@ via the Real.digamma function) and the saddle radius `R_{ε,d} = r(1 + ε/4)` wi
 `R_{ε,d}/√d → α_ε` (report (84)).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -17653,6 +17713,7 @@ short-shell damping on the negative contour), the Laplace-type identities for th
 in `d` (`eventually_fPlus_re_pos_on_star`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -17756,7 +17817,7 @@ theorem exists_H_ε_endpoint_bound {ε : ℝ} (hε : 0 < ε)
       (Icc (-1 : ℝ) 0) := by
     simpa using (H_ε_contDiff_one hε horder).contDiffOn
   obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := H_ε ε)
-    (n := 0) (by norm_num : (-1 : ℝ) ≤ 0) hcont
+    (n := 0) hcont
   refine ⟨max C 0, le_max_right _ _, fun u hu ↦ ?_⟩
   have hbound := hC u hu
   simp only [taylor_within_zero_eval, Real.norm_eq_abs, Nat.zero_add, pow_one,
@@ -19091,6 +19152,7 @@ the origin, and the Schwartz decay, giving the test functions `fPlusSchwartz`,
 `fMinusSchwartz` (and `f_PSchwartz` for a general saddle polynomial).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -19872,6 +19934,7 @@ centered integrands; the sign of `f_P` at the saddle point follows once the Gaus
 (`f_P_exp_re_mul_pos_of_gaussian_error`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -20317,6 +20380,7 @@ phase expansion, the stationary point `v_λ` of the log-radius on the contour, a
 (`centeredIntegrand_centralGaussianError_le`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -20339,9 +20403,9 @@ theorem hasDerivAt_expI (x : ℝ) : HasDerivAt expI (I * expI x) x := by
     simpa using! Complex.ofRealCLM.hasDerivAt
   have hlin : HasDerivAt (fun t : ℝ ↦ I * (t : ℂ)) I x := by
     convert! hreal.const_mul I using 1
-    all_goals simp
+    simp
   convert! hlin.cexp using 1
-  all_goals simp [expI, mul_comm]
+  simp [expI, mul_comm]
 
 theorem iteratedDeriv_expI (n : ℕ) (x : ℝ) : iteratedDeriv n expI x = I ^ n * expI x := by
   induction n generalizing x with
@@ -20387,9 +20451,8 @@ theorem norm_expI_sub_taylor_le (x : ℝ) :
       simp
   have hprim (t : ℝ) : HasDerivAt (fun z : ℝ ↦ -(x - z) ^ 3 / 6) ((x - t) ^ 2 / 2) t := by
     convert! (((hasDerivAt_const t x).sub (hasDerivAt_id t)).pow 3).neg.div_const 6 using 1
-    all_goals
-      simp [Pi.sub_apply, id]
-      ring
+    simp [Pi.sub_apply, id]
+    ring
   rw [hrem]
   refine intervalIntegral.norm_integral_le_abs_integral_norm.trans ?_
   rw [hnorm, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hprim t) hint,
@@ -21108,6 +21171,7 @@ uniformity in the polynomial, the central window of the Gaussian approximation (
 and central Gaussian error on both branches), the second-branch damping coercivity, and the
 `SaddleRangeBounds` structure recording the bounds on `P` used on a branch.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -22336,6 +22400,7 @@ integral up to a relative error `< 1` for all large `d`
 (`eventually_firstBranch_fullGaussianError`, `eventually_secondBranch_fullGaussianError`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -23213,6 +23278,7 @@ the log-radius `u ↦ log r(u)` on `u ≥ u_*`, hence its coverage of every radi
 (`eventually_logRadius_covers_Ici`), and the location of `r_*` relative to `R_{ε,d}`.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -23409,6 +23475,7 @@ and the range bounds on `P`), and the sign pattern of the pair: `Re f₊ ≥ 0` 
 by `SmallRadius`, large radii by the saddle points) and `Re f₋ ≤ 0` beyond the radius `R_{ε,d}`
 (`saddleSourceEventualSigns`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -23645,6 +23712,7 @@ bounds: `sharpAsymptotics` gives `inf_{f ∈ 𝒜_d} (f(0)/𝓕f(0))^{1/d}/√d 
 `log₂ (LP_d)/d → -(1/2) log₂ (2π/e)`.
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -23800,6 +23868,7 @@ divided by `√d` tends to `1/π`, with vanishing error terms `LP_d = (√(e/(2�
 `LP_d = 2^{-(½ log₂(2π/e) + o(1)) d}`, and a universal nonnegative `δ_d → 0` with
 `(2^d/v_d) (√(e/(2π)) - δ_d)^d ≤ f(0)/𝓕f(0)` for every admissible `f`.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -23976,6 +24045,7 @@ substitution `t = 2s`, and the difference of the two integrands is the Frullani 
 convergence along `x = 1 / (n + 1) ↓ 0`, with the majorant `p(u) |u| + π 𝟙_{[-1, 1]}(u) |log u|`,
 and the continuity of `ψ` on `(0, ∞)`.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -24361,6 +24431,7 @@ The bounded case `norm_le_exp_integral_P_σ_of_strip_phragmenLindelof` is the st
 `exists_capped_poisson_majorization_phragmenLindelof` re-derive Lemma 3.2 of the report from it.
 Nothing in this module is used by the rest of the development.
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -25103,6 +25174,7 @@ of `𝒜_d`) exactly as stated in the manuscript, including Theorem 3.8 for ever
 `PackingBounds.sharpFullCohnElkiesManuscriptConclusions` proves them.
 -/
 
+
 open scoped Real
 open Complex (I)
 
@@ -25200,6 +25272,7 @@ that are pairwise at distance at least `separation`; a `PeriodicSpherePacking d`
 packing whose centers are invariant under a full-rank lattice, with packing constant
 `PeriodicSpherePackingConstant d`.
 -/
+
 
 section
 
@@ -25495,6 +25568,7 @@ finitely many centers, the centers inside a fundamental domain of `Λ` are in bi
 `centerOrbitCardinality * vol (ball (separation / 2)) / covol Λ`.  As a consequence the periodic
 packing constant is already attained by packings of separation `1`.
 -/
+
 
 section
 open scoped Real
@@ -26178,6 +26252,7 @@ lost near the boundary are negligible as `L → ∞`, which gives
 `PeriodicSpherePackingConstant d = SpherePackingConstant d`.
 -/
 
+
 section
 open scoped Real
 open Complex (I)
@@ -26573,7 +26648,7 @@ def constVector (d : ℕ) (c : ℝ) : EuclideanSpace ℝ (Fin d) := WithLp.toLp 
 
 /-- The shell around the boundary of the cube `[0, L) ^ d`, namely
 `[-1/2, L + 1/2] ^ d \ [1, L - 1] ^ d`. -/
-def boundaryShell (d : ℕ) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
+noncomputable def boundaryShell (d : ℕ) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   (constVector d (-(1 / 2 : ℝ)) +ᵥ insetAxisAlignedCell (d := d) (L + 1) 0) \
     insetAxisAlignedCell (d := d) L 1
 
@@ -26987,6 +27062,7 @@ all of whose terms are nonnegative, so it is at least its `m = 0` term
 `N ^ 2 * (𝓕 f 0).re / covolume Λ` (`packing_bound_spectral_estimate`).  Comparing and taking the
 supremum over all periodic packings gives the bound.
 -/
+
 
 section
 open scoped Real
@@ -27634,6 +27710,7 @@ two forms of the comparator challenge (`PackingBounds.FullMain.exact_limit`,
 one of equation (3), over all of `𝒜_d`.
 -/
 
+
 open scoped Real
 open Complex (I)
 
@@ -27748,6 +27825,7 @@ This module provides their basic API: a sign eigenfunction is automatically cont
 (it is `ς` times the Fourier transform of an integrable function, i.e. its own Fourier-inversion
 representative), its integral vanishes, and the elementary inequalities for `r(g)` and `A_ς(d)`. -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -27835,7 +27913,7 @@ theorem integral_eq_zero (g : SignEigenfunction d ς) : ∫ x, g x = 0 :=
 /-- `∫ |g| > 0` for a (nonzero) sign eigenfunction. -/
 theorem integral_norm_pos (g : SignEigenfunction d ς) : 0 < ∫ x, ‖g x‖ := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 g.ne_zero
-  exact integral_pos_of_integrable_nonneg_nonzero g.continuous.norm g.integrable.norm
+  exact integral_pos_of_integrable_nonneg_ne_zero g.continuous.norm g.integrable.norm
     (fun _ ↦ norm_nonneg _) (norm_ne_zero_iff.2 hx)
 
 end SignEigenfunction
@@ -27966,6 +28044,7 @@ integral sign; this generalizes the probability average `CohnElkies.schwartzAver
 `CohnElkies.Radialization`). Applied to the family `a ↦ h(a) f(· - a)` this shows that `h ⋆ f` is
 a test function for every test function `f` and every measurable `h` with
 `(1 + ‖a‖)^k h(a) ∈ L¹` for all `k` — the mechanism behind `q_n ∈ S_rad(ℝ^d)` in report §2.1. -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -28204,6 +28283,7 @@ Generic facts on `ℝ^d` used to approximate an `L¹` Fourier eigenfunction by S
 * approximate identities: `‖f ⋆ k_n - f‖₁ → 0` for `k_n(x) = n^d k(n x)` with `∫ k = 1`;
 * multipliers: `‖m_n f - f‖₁ → 0` for `|m_n| ≤ 1`, `m_n → 1` pointwise;
 * the two combination lemmas needed for `q_n = (η_n g) ⋆ φ_n` and `𝓕 q_n = ς (κ_n ⋆ g) 𝓕 φ_n`. -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -28530,6 +28610,7 @@ Design note: the report mollifies with the Gaussian `κ_n` itself. We use the co
 `φ_n` for the convolution step (so that `q_n = (η_n g) ⋆ φ_n` is a test function by
 `schwartzConvolution`) and keep the Gaussians `κ_n`, `η_n` for the Fourier-side computation
 `𝓕 q_n = ς (g ⋆ κ_n) 𝓕 φ_n`; this avoids building the Gaussian as a Schwartz map. -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -28868,6 +28949,7 @@ and with `r(ℛg) ≤ r(g)` and `‖ℛg‖₁ ≤ ‖g‖₁`; hence the infimu
 to radial eigenfunctions (`signUncertaintyConstant_eq_radial`).
 -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -29014,6 +29096,7 @@ substitution `t ↦ 1/t`; on the other hand Fubini and the Gamma integral evalua
 turn this into the vanishing of the profile moment `∫_0^∞ r^{λ-1} g(r e₁) dr` (report (88)) and,
 along every ray, of `∫_0^∞ s^{λ-1} g(s x) ds` (`x ≠ 0`), the integrals converging absolutely. -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -29021,7 +29104,7 @@ open Complex (I)
 noncomputable section
 
 open Filter MeasureTheory Set
-open scoped ENNReal FourierTransform Topology
+open scoped ENNReal FourierTransform Pointwise Topology
 
 variable {d : ℕ}
 
@@ -29334,6 +29417,7 @@ continuous (dominated convergence). Tonelli on the large-scale representation gi
 and `‖T_d g‖₁ ≤ ½ ‖g‖₁`, and Fubini, Fourier scaling and the substitution `s = 1/t` give the
 self-Fourier property `𝓕 (T_d g) = T_d g` (report (89)). -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -29620,6 +29704,7 @@ with `φ_t ≥ 0`, `φ_t(0) = 0`, `𝓕φ_t(0) = 1`, `𝓕𝓕φ_t = φ_t` and `
 `g(0) > 0`): `h ∈ 𝓔₋(d)` (`originCorrection`). This is the step of the existence proof for
 extremizers of `A₋(d)` (Cohn–Gonçalves, Theorem 1.4) that forces the limit function to vanish at
 the origin. -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -30042,6 +30127,7 @@ via modular forms*, Invent. Math. 2019, §3.1 and Theorem 1.4).
 * `A₊(d) < ∞` follows from `A₊(d) < A₋(d)` (`signUncertaintyConstant_lt_top` in
   `CohnElkies.SignUncertainty.Extremizer`). -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -30354,6 +30440,7 @@ origin correction of Lemma 3.1 is applied once, to the continuous representative
    the ball of radius `a`; the origin correction of Cohn–Gonçalves (Lemma 3.1,
    `CohnElkies.SignUncertainty.OriginCorrection`) turns `G` into `h ∈ 𝓔₋(d)` with `r(h) ≤ a`.
 7. Hence `r(h) = A₋(d)`, and `A₊(d) ≤ r(T_d ℛh) < r(ℛh) = A₋(d)` for the rotational average `ℛh`. -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -30819,7 +30906,7 @@ theorem integrable_of_tendsto_integral_mul (hf : IsMinimizingSequence a f)
   have hint : IntegrableOn g s := by
     have : IsFiniteMeasure (volume.restrict s) := isFiniteMeasure_restrict.2 hμs
     exact (hg2.restrict s).integrable one_le_two
-  rw [← ofReal_integral_norm_eq_lintegral_enorm hint]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint]
   exact ENNReal.ofReal_le_one.2 (setIntegral_norm_le_one_of_tendsto_integral_mul hf hg hW hs hμs)
 
 /-- Step 4(c): `∫ g ≤ 0`. For the balls `K m` of radius `a + 1 + m`, `∫_{K m} f n ≤ 0` (as
@@ -30871,7 +30958,7 @@ theorem ae_nonneg_of_tendsto_integral_mul (hf : IsMinimizingSequence a f)
     ((measurableSet_le measurable_const measurable_norm).inter
       (measurableSet_le measurable_norm measurable_const)).inter hNm
   have hSμ : ∀ m, volume (S m) ≠ ∞ := fun m ↦
-    ((measure_mono fun x hx ↦ mem_closedBall_zero_iff.2 hx.1.2).trans_lt
+    ((measure_mono fun x (hx : x ∈ S m) ↦ mem_closedBall_zero_iff.2 hx.1.2).trans_lt
       (measure_closedBall_lt_top (x := (0 : Euclidean d)) (r := (m : ℝ) + 1))).ne
   have hnull : ∀ m, volume (S m) = 0 := by
     intro m
@@ -31158,6 +31245,7 @@ functions `g_n` with `𝓕 g_n = ς g_n`, `g_n(0) = 0` and `g_n → h` in `L¹`,
   `ψ₊ = e^{-π|x|²}`, `ψ₋ = (|x|² - d/(4π)) e^{-π|x|²}`).
 The report mollifies with the Gaussian `κ_n`; we mollify with the compactly supported bump `φ_n`
 (see `CohnElkies.SignUncertainty.Mollifiers`). -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -31606,6 +31694,7 @@ Proof (report, proof of Proposition 3.7): replace `g` by its rotational average 
 `½ ‖q_n‖₁ ≤ C e^{-γ d} ‖q_n‖₁ + ‖q_n - h‖₁` by Proposition 3.1 (`exists_interior_mass_bound`);
 letting `n → ∞` gives `½ ‖h‖₁ ≤ C e^{-γ d} ‖h‖₁`, impossible for large `d`. -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -31790,6 +31879,7 @@ Schwartz function with `𝓕 f₀ = f₀` and `f₀(0) = 0`, and `f₀ > 0` outs
 `R_{ε,d}` for all large `d`, so that it is a radial eigenfunction of eigenvalue `+1`
 (`eventually_exists_radialEigenfunction_fZero`).
 -/
+
 
 namespace CohnElkies
 open scoped Real
@@ -32013,6 +32103,7 @@ particular they are nonzero, so their real parts are sign eigenfunctions of repo
 `A_ς(d) ≤ R_{ε,d}` for both signs `ς`. Since `R_{ε,d}/√d → α_ε` (report (84)) and `α_ε → 1/π`
 (report (85)), `limsup_{d → ∞} A_ς(d)/√d ≤ 1/π`. -/
 
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -32223,6 +32314,7 @@ both signs `ς = ±1`. The lower bound `1/π ≤ liminf A_ς(d)/√d` is Proposi
 the functions `f₊ - f₋` and `f₀` of Theorem 4.1 (`CohnElkies.SignUncertainty.UpperBound`).
 The main statement is formulated in `ℝ≥0∞` (so it includes `A_ς(d) < ⊤` for all large `d`); the
 real-valued form `A_ς(d).toReal/√d → 1/π` follows. -/
+
 
 namespace CohnElkies
 open scoped Real

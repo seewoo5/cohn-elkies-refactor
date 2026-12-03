@@ -1,8 +1,13 @@
-import Mathlib.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
-import Mathlib.Topology.Algebra.Star.Unitary
-import CohnElkies.Basic
-import CohnElkies.SchwartzTools
-import CohnElkiesForMathlib.MeasureTheory.Measure.Haar.Compact
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import CohnElkies.Basic
+public import CohnElkies.SchwartzTools
+public import CohnElkiesForMathlib.MeasureTheory.Measure.Haar.Compact
 
 /-!
 # Rotational averaging over the orthogonal group (report §2.1)
@@ -28,6 +33,8 @@ dominated family of Schwartz functions (`schwartzAverage`). The radial reduction
 Cohn–Elkies program is in `CohnElkies.Admissible.Radialization`, the sign-uncertainty application
 in `CohnElkies.SignUncertainty.Radialization`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

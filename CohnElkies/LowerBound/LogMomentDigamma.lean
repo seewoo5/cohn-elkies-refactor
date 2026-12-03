@@ -1,5 +1,7 @@
-import CohnElkies.LowerBound.LimitingDensity
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.DigammaIntegral
+module
+
+public import CohnElkies.LowerBound.LimitingDensity
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.DigammaIntegral
 
 /-!
 # The logarithmic moment of the logistic density (report (22))
@@ -20,6 +22,8 @@ substitution `t = 2s`, and the difference of the two integrands is the Frullani 
 convergence along `x = 1 / (n + 1) ↓ 0`, with the majorant `p(u) |u| + π 𝟙_{[-1, 1]}(u) |log u|`,
 and the continuity of `ψ` on `(0, ∞)`.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.Normed.Module.WeakDual
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.Normed.Module.WeakDual
 
 /-!
 # Weak sequential compactness of bounded sets in a separable Hilbert space
@@ -26,6 +28,8 @@ Fréchet–Riesz isometry `InnerProductSpace.toDual`.
   Hilbert space with `‖x n‖ ≤ C` has a subsequence `x ∘ φ` converging weakly to some `y` with
   `‖y‖ ≤ C`.
 -/
+
+@[expose] public section
 
 open Filter Topology TopologicalSpace
 open scoped InnerProductSpace

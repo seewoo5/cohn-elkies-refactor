@@ -1,5 +1,8 @@
-import CohnElkies.LowerBound.CappedMajorization
-import CohnElkies.LowerBound.LimitingDensity
+module
+
+public import Mathlib.MeasureTheory.Integral.Layercake
+public import CohnElkies.LowerBound.CappedMajorization
+public import CohnElkies.LowerBound.LimitingDensity
 
 /-!
 # The Poisson majorant is maximal at the centre and negative (report §3.3, Lemmas 3.3–3.4)
@@ -11,6 +14,8 @@ split into a core and a logarithmic tail. The upshot is an integrable majorant o
 line `Im z = -σ d/2` with total mass at most `1/2 + o(1)`, uniformly for large `d`
 (`exists_H_σ_integrable_majorant`, `norm_Z_g_le_exp_H_σ`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

@@ -1,5 +1,8 @@
-import CohnElkies.LowerBound.GammaBoundary
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import CohnElkies.LowerBound.GammaBoundary
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.FrullaniIntegral
 
 /-!
 # The limiting Poisson density and the endpoint expectation (report §3.3, Lemma 3.4)
@@ -11,6 +14,8 @@ distribution `πx/sinh(πx)` (via `Γ(1 + ix) Γ(1 - ix)`), and the endpoint exp
 kernel (Frullani integrals); its sharp coefficient is eventually negative
 (`eventually_lowerPoissonEndpointSharpCoefficient_neg`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

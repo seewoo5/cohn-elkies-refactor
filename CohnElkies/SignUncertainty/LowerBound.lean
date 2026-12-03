@@ -1,6 +1,8 @@
-import CohnElkies.SignUncertainty.SchwartzApproximation
-import CohnElkies.SignUncertainty.Radialization
-import CohnElkies.LowerBound.Main
+module
+
+public import CohnElkies.SignUncertainty.SchwartzApproximation
+public import CohnElkies.SignUncertainty.Radialization
+public import CohnElkies.LowerBound.Main
 
 /-! # The lower bound of Theorem 1.2 (report Proposition 3.7, `L¹` case)
 
@@ -14,6 +16,8 @@ Proof (report, proof of Proposition 3.7): replace `g` by its rotational average 
 `∫ q_n = 0`, half of `‖q_n‖₁` is negative mass, which lies inside the ball up to `‖q_n - h‖₁`, so
 `½ ‖q_n‖₁ ≤ C e^{-γ d} ‖q_n‖₁ + ‖q_n - h‖₁` by Proposition 3.1 (`exists_interior_mass_bound`);
 letting `n → ∞` gives `½ ‖h‖₁ ≤ C e^{-γ d} ‖h‖₁`, impossible for large `d`. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

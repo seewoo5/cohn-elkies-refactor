@@ -1,4 +1,6 @@
-import CohnElkies.SignUncertainty.OriginCorrection
+module
+
+public import CohnElkies.SignUncertainty.OriginCorrection
 
 /-! # Positivity and finiteness of the sign-uncertainty constants
 
@@ -26,6 +28,8 @@ via modular forms*, Invent. Math. 2019, §3.1 and Theorem 1.4).
   is positive as soon as `|x|² > (4/π) log (1 + D/D' + 2^d)`.
 * `A₊(d) < ∞` follows from `A₊(d) < A₋(d)` (`signUncertaintyConstant_lt_top` in
   `CohnElkies.SignUncertainty.Extremizer`). -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

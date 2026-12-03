@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import CohnElkies.Radial
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import CohnElkies.Radial
 
 /-!
 # The Mellin–Fourier functional equation (report §2.2, (9)–(10))
@@ -11,6 +13,8 @@ transform, the Gaussian pairing `Φ_f(a) = ∫ f(x) e^{-a|x|²} dx` and the func
 on the critical line `Re z = d/2` (`radialMellinMultiplier`), together with the strip version used
 by the lower bound (`radial_fourier_mellin_strip`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

@@ -1,5 +1,7 @@
-import CohnElkies.UpperBound.SmallRadius
-import CohnElkies.UpperBound.Schwartz
+module
+
+public import CohnElkies.UpperBound.SmallRadius
+public import CohnElkies.UpperBound.Schwartz
 
 /-!
 # The Mellin integral on the saddle contour and its Gaussian approximation (report §4.3, (71))
@@ -10,6 +12,8 @@ variance `V_u`, the positivity of the variance on the first branch, and the inte
 centered integrands; the sign of `f_P` at the saddle point follows once the Gaussian error is small
 (`f_P_exp_re_mul_pos_of_gaussian_error`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

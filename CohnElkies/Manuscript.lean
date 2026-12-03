@@ -1,4 +1,6 @@
-import CohnElkies.Asymptotics.Manuscript
+module
+
+public import CohnElkies.Asymptotics.Manuscript
 
 /-!
 # The conclusions of Chapter 1 of the report, in the notation of the manuscript
@@ -8,6 +10,8 @@ for the Cohn–Elkies program `LP_d` of equation (3) (`PackingBounds.fullLinearP
 of `𝒜_d`) exactly as stated in the manuscript, including Theorem 3.8 for every `f ∈ 𝒜_d`;
 `PackingBounds.sharpFullCohnElkiesManuscriptConclusions` proves them.
 -/
+
+@[expose] public section
 
 open scoped Real
 open Complex (I)

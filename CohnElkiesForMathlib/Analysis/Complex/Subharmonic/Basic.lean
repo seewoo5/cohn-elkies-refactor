@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Complex.JensenFormula
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
-import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Defs
+module
+
+public import Mathlib.Analysis.Complex.JensenFormula
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+public import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Defs
 
 /-!
 # Subharmonic functions in the complex plane
@@ -21,6 +23,8 @@ understood through the truncations `EReal.truncateToReal a ∘ u`, `a : ℝ`.
 * `SubharmonicOn.le_zero_of_limsup_frontier`: the weak maximum principle on a bounded open
   preconnected set, with the boundary condition `limsup u (𝓝[Ω] ζ) ≤ 0` at every boundary point.
 -/
+
+@[expose] public section
 
 open Filter InnerProductSpace MeasureTheory Metric Real Set Topology
 
@@ -120,9 +124,9 @@ theorem _root_.AnalyticOnNhd.subharmonicOn_log_enorm {f : ℂ → ℂ} (hU : IsO
     (hf : AnalyticOnNhd ℂ f U) : SubharmonicOn (fun z ↦ ENNReal.log ‖f z‖ₑ) U := by
   have husc : UpperSemicontinuousOn (fun z ↦ ENNReal.log ‖f z‖ₑ) U :=
     (ENNReal.continuous_log.comp_continuousOn
-      (continuous_enorm.comp_continuousOn hf.continuousOn)).upperSemicontinuousOn
+      (continuous_eNorm.comp_continuousOn hf.continuousOn)).upperSemicontinuousOn
   have hne : ∀ z ∈ U, ENNReal.log ‖f z‖ₑ ≠ ⊤ := fun z _ ↦
-    ENNReal.log_eq_top_iff.not.2 enorm_ne_top
+    ENNReal.log_eq_top_iff.not.2 eNorm_ne_top
   refine ⟨husc, hne, fun z hz ↦ ?_⟩
   filter_upwards [(eventually_closedBall_subset (hU.mem_nhds hz)).filter_mono nhdsWithin_le_nhds,
     self_mem_nhdsWithin] with r hcb (hr : 0 < r) a
@@ -133,7 +137,7 @@ theorem _root_.AnalyticOnNhd.subharmonicOn_log_enorm {f : ℂ → ℂ} (hU : IsO
   have hsph : sphere z |r| ⊆ U := sphere_subset_closedBall.trans hcb
   -- Jensen's formula: `log ‖f z‖ ≤ ⨍ log ‖f ·‖`, as the divisor term is nonnegative
   have hjensen : Real.log ‖f z‖ ≤ circleAverage (fun w ↦ Real.log ‖f w‖) z r := by
-    rw [hfr.circleAverage_log_norm hr.ne' hfz]
+    rw [hfr.circleAverage_log_norm hfz]
     refine le_add_of_nonneg_left (finsum_nonneg fun w ↦ ?_)
     by_cases hw : w ∈ closedBall z |r|
     · refine mul_nonneg (mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hfr w) ?_

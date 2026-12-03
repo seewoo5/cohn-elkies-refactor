@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Haar measures on compact groups are right invariant
@@ -9,6 +11,8 @@ Compact groups are unimodular: a Haar measure on a compact group is right invari
 homomorphism of the compact group, which preserves every Haar measure by
 `MonoidHom.measurePreserving`.
 -/
+
+@[expose] public section
 
 namespace MeasureTheory.Measure
 

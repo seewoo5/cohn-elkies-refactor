@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Integrability of `e^{-a|x|}` and related functions on `ℝ`
@@ -7,6 +9,8 @@ An even function integrable on `(0, ∞)` is integrable on `ℝ` (`MeasureTheory
 `e^{-a|x|}`, `|x|^n e^{-a|x|}` and `e^{-a|x|} |log |x||` are integrable on `ℝ` for `a > 0`,
 and `e^{-ax} |log x|`, `e^{-ax} |log (x / 2)|` are integrable on `(0, ∞)`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Real Set
 open scoped Topology

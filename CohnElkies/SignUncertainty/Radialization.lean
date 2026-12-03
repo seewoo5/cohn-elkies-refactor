@@ -1,8 +1,10 @@
-import CohnElkies.SignUncertainty.Basic
-import CohnElkies.Radial
-import CohnElkies.LowerBound.Balanced
-import CohnElkies.Radialization
-import CohnElkiesForMathlib.Analysis.Fourier.CompactSupport
+module
+
+public import CohnElkies.SignUncertainty.Basic
+public import CohnElkies.Radial
+public import CohnElkies.LowerBound.Balanced
+public import CohnElkies.Radialization
+public import CohnElkiesForMathlib.Analysis.Fourier.CompactSupport
 
 /-! # Rotational averages of sign eigenfunctions (report §2.1)
 
@@ -16,6 +18,8 @@ ball, its Fourier transform is entire along every ray
 and with `r(ℛg) ≤ r(g)` and `‖ℛg‖₁ ≤ ‖g‖₁`; hence the infimum defining `A_ς(d)` may be restricted
 to radial eigenfunctions (`signUncertaintyConstant_eq_radial`).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

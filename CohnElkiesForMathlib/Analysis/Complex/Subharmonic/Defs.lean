@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Integral.CircleAverage
+module
+
+public import Mathlib.MeasureTheory.Integral.CircleAverage
 
 /-!
 # Subharmonic functions in the complex plane: definitions
@@ -31,6 +33,8 @@ developed in `CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Basic`.
   sub-mean-value inequality at `z ∈ U` holds for all sufficiently small radii `r` together with
   `closedBall z r ⊆ U`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Metric Real Set Topology
 

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Fourier.FourierTransformDeriv
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Mathlib.Analysis.Fourier.FourierTransformDeriv
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Integrability of the Fourier transform of a twice differentiable function
@@ -7,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 A function `g : ℝ → ℂ` with two integrable derivatives has an integrable Fourier transform, since
 `𝓕 g (t) = O((1 + t²)⁻¹)` (`Real.integrable_fourierIntegral_of_deriv_deriv`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Real
 open scoped FourierTransform

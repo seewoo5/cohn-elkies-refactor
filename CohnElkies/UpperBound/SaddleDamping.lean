@@ -1,4 +1,6 @@
-import CohnElkies.UpperBound.ShellEstimates
+module
+
+public import CohnElkies.UpperBound.ShellEstimates
 
 /-!
 # The damping exponents and saddle moments on the contour (report §4.3, (45)–(49))
@@ -8,6 +10,8 @@ exponent `D(u, T) = D_γ + D_B - D_s` of the contour `z = λ(1 + u) - iλT` (rep
 first-branch lower bound `D ≥ 2ε D_γ` (report (49)), and the identity for the shell phase on the
 shifted contour.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

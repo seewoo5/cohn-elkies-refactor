@@ -1,5 +1,8 @@
-import Mathlib.Analysis.Real.Pi.Wallis
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Mathlib.Analysis.Real.Pi.Wallis
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Exponential Frullani integrals and the Wallis product as a Laplace integral
@@ -18,6 +21,8 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
   (`Real.Wallis.integral_laplaceKernel`), by telescoping the Wallis partial products through
   Frullani integrals.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Real Set
 open scoped Topology
@@ -142,7 +147,7 @@ theorem hasDerivAt_segment (z w : ℂ) (s : ℝ) :
     HasDerivAt (segment z w) (w - z) s := by
   have hcomplex : HasDerivAt (fun q : ℂ ↦ z + q * (w - z)) (w - z) (s : ℂ) := by
     convert! (hasDerivAt_const (s : ℂ) z).add ((hasDerivAt_id (s : ℂ)).mul_const (w - z)) using 1
-    all_goals simp
+    simp
   exact hcomplex.comp_ofReal
 
 theorem intervalIntegral_cexp_segment (z w : ℂ) {x : ℝ} (hx : x ≠ 0) :

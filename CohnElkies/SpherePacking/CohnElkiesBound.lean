@@ -1,5 +1,7 @@
-import CohnElkies.SpherePacking.PeriodicApproximation
-import CohnElkiesForMathlib.Analysis.Fourier.PoissonSummation
+module
+
+public import CohnElkies.SpherePacking.PeriodicApproximation
+public import CohnElkiesForMathlib.Analysis.Fourier.PoissonSummation
 
 /-!
 # The Cohn–Elkies linear programming bound
@@ -21,6 +23,8 @@ all of whose terms are nonnegative, so it is at least its `m = 0` term
 `N ^ 2 * (𝓕 f 0).re / covolume Λ` (`packing_bound_spectral_estimate`).  Comparing and taking the
 supremum over all periodic packings gives the bound.
 -/
+
+@[expose] public section
 
 section
 open scoped Real

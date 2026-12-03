@@ -1,5 +1,7 @@
-import CohnElkies.UpperBound.Residues
-import CohnElkies.UpperBound.WallisRadius
+module
+
+public import CohnElkies.UpperBound.Residues
+public import CohnElkies.UpperBound.WallisRadius
 
 /-!
 # Shell estimates for the saddle-point construction (report §4.2, Lemmas 4.2, 4.4–4.6, (45)–(48))
@@ -11,6 +13,8 @@ and third moment (report (46)), the gamma density `μ_{ℓ,η}` and its moments 
 small-radius expansion of `f₊` (Lemma 4.4), the shell phase on the imaginary axis, and the
 truncated residue sum `S_N(y)` of report (78)–(79) with its tail bound.
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
@@ -1099,9 +1103,8 @@ theorem exists_h_εI_quadratic_remainder {ε : ℝ} (hε : 0 < ε)
     (horder : a₀ε ε ≤ Aε ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Set.Icc (1 : ℝ) 2,
       |h_εI ε x - h_εI ε 1 - (x - 1) * h₁' ε| ≤ C * (x - 1) ^ 2 := by
-  obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := h_εI ε) (n := 1)
-    (by norm_num : (1 : ℝ) ≤ 2)
-    (h_εI_contDiff hε horder (2 : WithTop ℕ∞)).contDiffOn
+  obtain ⟨C, hC⟩ := exists_taylor_mean_remainder_bound (f := h_εI ε) (a := 1) (b := 2)
+    (n := 1) (h_εI_contDiff hε horder (2 : WithTop ℕ∞)).contDiffOn
   have hwithin : derivWithin (h_εI ε) (Set.Icc (1 : ℝ) 2) 1 = h₁' ε :=
     ((h_εI_hasDerivAt hε horder 1).hasDerivWithinAt.derivWithin
       ((uniqueDiffOn_Icc (by norm_num : (1 : ℝ) < 2)) 1 (by constructor <;> norm_num))).trans

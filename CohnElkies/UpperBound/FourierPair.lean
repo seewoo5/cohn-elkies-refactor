@@ -1,7 +1,9 @@
-import CohnElkies.UpperBound.MellinProfile
-import CohnElkies.UpperBound.WallisRadius
-import CohnElkies.SchwartzTools
-import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
+module
+
+public import CohnElkies.UpperBound.MellinProfile
+public import CohnElkies.UpperBound.WallisRadius
+public import CohnElkies.SchwartzTools
+public import CohnElkiesForMathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
 # The Fourier pair `𝓕 f₋ = f₊` and the admissible source (report §4.1, (40), (83)–(84))
@@ -13,6 +15,8 @@ signs are right and its normalized cost, the logarithm of the saddle radius `r(u
 via the Real.digamma function) and the saddle radius `R_{ε,d} = r(1 + ε/4)` with
 `R_{ε,d}/√d → α_ε` (report (84)).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

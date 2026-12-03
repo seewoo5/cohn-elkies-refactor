@@ -1,4 +1,8 @@
-import CohnElkies.SignUncertainty.Basic
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Convolution
+public import CohnElkies.SignUncertainty.Basic
 
 /-! # Integrals of families of test functions; mollifications are test functions
 
@@ -8,6 +12,8 @@ integral sign; this generalizes the probability average `CohnElkies.schwartzAver
 `CohnElkies.Radialization`). Applied to the family `a ↦ h(a) f(· - a)` this shows that `h ⋆ f` is
 a test function for every test function `f` and every measurable `h` with
 `(1 + ‖a‖)^k h(a) ∈ L¹` for all `k` — the mechanism behind `q_n ∈ S_rad(ℝ^d)` in report §2.1. -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

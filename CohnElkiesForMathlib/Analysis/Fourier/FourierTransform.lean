@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Fourier.FourierTransform
-import Mathlib.Analysis.InnerProductSpace.NormDet
+module
+
+public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.InnerProductSpace.NormDet
 
 /-!
 # The Fourier transform under a linear change of variables
@@ -10,6 +12,8 @@ import Mathlib.Analysis.InnerProductSpace.NormDet
 `Real.fourier_comp_linearIsometry`, for which `LinearMap.normDet A = 1`.
 `Real.fourier_comp_linearEquiv'` is the case `W = V`, where `LinearMap.normDet A = |det A|`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped FourierTransform Real
@@ -41,7 +45,7 @@ theorem fourier_comp_linearEquiv (A : W ≃ₗ[ℝ] V) (f : V → E) (w : W) :
     have h := (A : W →ₗ[ℝ] V).euclideanHausdorffMeasure_image_eq_normDet_mul_volume (A ⁻¹' s)
     rw [A.finrank_eq, InnerProductSpace.euclideanHausdorffMeasure_eq_volume, LinearEquiv.coe_coe,
       Set.image_preimage_eq s A.surjective] at h
-    rw [hemb.map_apply, Measure.smul_apply, smul_eq_mul, h, ← mul_assoc,
+    rw [hemb.map_apply, smul_apply, smul_eq_mul, h, ← mul_assoc,
       ENNReal.ofReal_inv_of_pos hpos,
       ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hpos).ne' ENNReal.ofReal_ne_top, one_mul]
   rw [fourier_eq', fourier_eq']

@@ -1,5 +1,7 @@
-import CohnElkies.MellinFourier
-import CohnElkies.LowerBound.LogProfile
+module
+
+public import CohnElkies.MellinFourier
+public import CohnElkies.LowerBound.LogProfile
 
 /-!
 # The normalized Mellin strip function `Z(z)` (report §3.1, (11)–(12))
@@ -11,6 +13,8 @@ the bound `|Z(x - id/2)| ≤ |Γ-ratio|` on the lower edge obtained from the Mel
 equation, and the Fourier representation of `Z` on the shifted lines (used for the Poisson
 majorization).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real

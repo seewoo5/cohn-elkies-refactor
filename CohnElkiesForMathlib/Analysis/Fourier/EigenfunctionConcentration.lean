@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Measure.SeparableMeasure
-import CohnElkiesForMathlib.Analysis.Fourier.CompactSupport
-import CohnElkiesForMathlib.Analysis.InnerProductSpace.WeakSequentialCompactness
+module
+
+public import Mathlib.MeasureTheory.Measure.SeparableMeasure
+public import CohnElkiesForMathlib.Analysis.Fourier.CompactSupport
+public import CohnElkiesForMathlib.Analysis.InnerProductSpace.WeakSequentialCompactness
 
 /-!
 # Eigenfunctions of the Fourier transform do not concentrate on a ball
@@ -39,6 +41,8 @@ truncations converge pointwise (`Real.inner_toLp_indicator_fourierChar_toLp`), h
 * `Real.exists_pos_le_setIntegral_norm_compl_closedBall_of_fourier_eq_mul`: eigenfunctions of the
   Fourier transform do not concentrate on a ball.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal FourierTransform InnerProductSpace RealInnerProductSpace Topology
@@ -174,15 +178,15 @@ theorem not_tendsto_setIntegral_norm_compl_closedBall_of_fourier_eq_mul [Nontriv
   have h5 : ∀ x, x ∉ B → G x = 0 := by
     have hae : G =ᵐ[volume.restrict Bᶜ] 0 := by
       have hfatou := lintegral_liminf_le (μ := volume.restrict Bᶜ) (u := atTop)
-        fun n ↦ (hcont n).measurable.enorm
+        fun n ↦ (hcont n).measurable.eNorm
       have hzero : Tendsto (fun n ↦ ∫⁻ x in Bᶜ, ‖f n x‖ₑ) atTop (𝓝 0) := by
         have : ∀ n, ∫⁻ x in Bᶜ, ‖f n x‖ₑ = ENNReal.ofReal (∫ x in Bᶜ, ‖f n x‖) := fun n ↦
-          (ofReal_integral_norm_eq_lintegral_enorm (hf n).integrableOn).symm
+          (ofReal_integral_norm_eq_lintegral_eNorm (hf n).integrableOn).symm
         simp_rw [this]
         simpa using ENNReal.tendsto_ofReal hδ
       simp_rw [show ∀ x, liminf (fun n ↦ ‖f n x‖ₑ) atTop = ‖G x‖ₑ from
-        fun x ↦ (hlim x).enorm.liminf_eq, hzero.liminf_eq, nonpos_iff_eq_zero,
-        lintegral_eq_zero_iff' hG.measurable.enorm.aemeasurable] at hfatou
+        fun x ↦ (hlim x).eNorm.liminf_eq, hzero.liminf_eq, nonpos_iff_eq_zero,
+        lintegral_eq_zero_iff' hG.measurable.eNorm.aemeasurable] at hfatou
       filter_upwards [hfatou] with x hx
       simpa using hx
     exact fun x hx ↦ Measure.eqOn_open_of_ae_eq hae

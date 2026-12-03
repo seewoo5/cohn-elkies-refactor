@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import CohnElkies.SignUncertainty.Mollifiers
-import CohnElkies.SignUncertainty.Radialization
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import CohnElkies.SignUncertainty.Mollifiers
+public import CohnElkies.SignUncertainty.Radialization
 
 /-! # The central Mellin cancellation (report Appendix A, equation (88))
 
@@ -14,6 +16,8 @@ substitution `t ↦ 1/t`; on the other hand Fubini and the Gamma integral evalua
 turn this into the vanishing of the profile moment `∫_0^∞ r^{λ-1} g(r e₁) dr` (report (88)) and,
 along every ray, of `∫_0^∞ s^{λ-1} g(s x) ds` (`x ≠ 0`), the integrals converging absolutely. -/
 
+@[expose] public section
+
 namespace CohnElkies
 open scoped Real
 open Complex (I)
@@ -21,7 +25,7 @@ open Complex (I)
 noncomputable section
 
 open Filter MeasureTheory Set
-open scoped ENNReal FourierTransform Topology
+open scoped ENNReal FourierTransform Pointwise Topology
 
 variable {d : ℕ}
 

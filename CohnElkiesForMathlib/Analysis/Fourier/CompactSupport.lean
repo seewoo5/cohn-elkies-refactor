@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 
 /-!
 # A function and its Fourier transform cannot both be compactly supported
@@ -30,6 +34,8 @@ zero against every Schwartz function, hence against every smooth compactly suppo
   `Real.eq_zero_of_hasCompactSupport_fourierIntegral`: an integrable function with compactly
   supported Fourier transform and compact support vanishes (a.e., resp. everywhere if continuous).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped FourierTransform Real RealInnerProductSpace Topology

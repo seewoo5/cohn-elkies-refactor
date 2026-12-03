@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # The objects of the main statements
 
@@ -11,6 +13,8 @@ occurring in definitions (e.g. the `Nat.AtLeastTwo 2` instance behind the numera
 auxiliary constants `foo._proof_n` that are shared *within a file*; the comparator compares the
 challenge and the solution constant by constant, so the definitions must elaborate to exactly the
 same terms, auxiliary names included. -/
+
+@[expose] public section
 
 section ComparatorDefinitions
 
@@ -221,7 +225,7 @@ theorem admissible_zero_pos {d : ℕ} (f : Admissible d) : 0 < (f.function 0).re
     simpa using h
   rw [h]
   refine lt_of_lt_of_eq ?_ (integral_re (𝓕 f.function).integrable)
-  exact integral_pos_of_integrable_nonneg_nonzero
+  exact integral_pos_of_integrable_nonneg_ne_zero
     (Complex.continuous_re.comp (𝓕 f.function).continuous) (𝓕 f.function).integrable.re
     f.fourier_nonneg f.fourier_zero_pos.ne'
 

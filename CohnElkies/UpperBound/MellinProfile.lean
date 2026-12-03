@@ -1,5 +1,8 @@
-import CohnElkies.UpperBound.Envelope
-import CohnElkies.MellinFourier
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import CohnElkies.MellinFourier
+public import CohnElkies.UpperBound.Envelope
 
 /-!
 # The radial profiles `f_P` as inverse Mellin transforms (report §4.1–4.2, Lemma 4.3)
@@ -12,6 +15,8 @@ weighted data, the rectangular contour shift, and the Fourier representation of 
 `f_P` is the Fourier transform of an explicit `L¹` function, is real valued, and its Mellin data
 satisfies the multiplier identity `m_λ X_P = X_{P(-·)}` behind `𝓕 f₋ = f₊` (report (40)).
 -/
+
+@[expose] public section
 
 namespace CohnElkies
 open scoped Real
