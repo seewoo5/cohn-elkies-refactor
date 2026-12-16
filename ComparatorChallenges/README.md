@@ -1,4 +1,4 @@
-# [Comparator](https://github.com/leanprover/comparator) challenge
+# Comparator challenge
 
 `CohnElkies.lean` states, importing only Mathlib, the main results of Chapter 1 of the report
 "Ten proofs" (OpenAI) that this repository formalizes:
@@ -15,14 +15,15 @@ challenge `ComparatorChallenges/A_SpherePacking.lean` of `openai/ten-proofs`; th
 definitions follow (5)–(6) of the report (`L¹` functions represented by their continuous
 Fourier-inversion representative).
 
-To check the proofs of the `CohnElkies` library against these statements, install `landrun`
-(Linux only), `lean4export` (built with this project's toolchain, e.g.
-`lake build @lean4export/lean4export`) and optionally `nanoda_bin`, then run from the root:
+To check the proofs of the `CohnElkies` library against these statements with `lake comparator`
+(part of Lean since v4.35.0; see `lake help comparator`), install `bubblewrap` (Linux only) and run
+from the root, starting without a `.lake` directory:
 
 ```sh
 lake exe cache get
-lake build CohnElkies ComparatorChallenges
-lake exe comparator ComparatorChallenges/CohnElkies.json
+PATH="$(lean --print-prefix)/bin:$PATH" lake comparator --config ComparatorChallenges/CohnElkies.json
 ```
 
-The workflow `.github/workflows/comparator.yml` does this in CI.
+The `PATH` entry is for `nanoda_bin`, the second kernel, which comes with the toolchain. Where
+`bubblewrap` is not available (macOS), `--inadvisably-no-sandbox` runs the same check unsandboxed.
+The workflow `.github/workflows/comparator.yml` does the sandboxed run in CI.

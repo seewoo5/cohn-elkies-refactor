@@ -21,12 +21,12 @@ The statements in `ComparatorChallenges/CohnElkies.lean` are compared with the p
 `CohnElkies` library by
 
 ```sh
-lake exe comparator ComparatorChallenges/CohnElkies.json
+PATH="$(lean --print-prefix)/bin:$PATH" lake comparator --config ComparatorChallenges/CohnElkies.json
 ```
 
-with `landrun` (Linux only), `lean4export` (built with this project's toolchain:
-`lake build @lean4export/lean4export`) and optionally `nanoda_bin` on `PATH`; the workflow
-`.github/workflows/comparator.yml` runs this in CI. See `ComparatorChallenges/README.md`.
+`lake comparator` and the `nanoda` kernel come with Lean; the sandbox needs `bubblewrap` (Linux
+only). The workflow `.github/workflows/comparator.yml` runs this in CI. See
+`ComparatorChallenges/README.md`.
 
 ### License
 

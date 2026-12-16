@@ -828,6 +828,9 @@ Scoped exceptions: **none**.
 
 ## 4. Comparator
 
+(Since 2026-12-16 the check is run by Lean's own `lake comparator`, see §14; the mentions of the
+`Comparator` package, `landrun` and `lean4export` below describe the setup until then.)
+
 Set up as in `openai/ten-proofs`: `lakefile.toml` requires `Comparator` (the tag matching the
 toolchain, `v4.34.0` since 2026-09-18) and defines the library `ComparatorChallenges` with the single module
 `ComparatorChallenges/CohnElkies.lean`, which imports only Mathlib and states (with `sorry`)
@@ -1406,7 +1409,7 @@ statements with both the nanoda and the Lean kernel.
 
 At the owner's request the project moved from Lean/Mathlib `v4.36.0` to `v4.37.0`
 (`lean-toolchain`; `lakefile.toml`: `mathlib` at its `v4.37.0` tag, `VersoBlueprint` at its
-`v4.37.0` branch; `lake update`). `Comparator` stays at `v4.35.0`, still its latest tag.
+`v4.37.0` branch; `lake update`).
 
 **Material now taken from Mathlib.** Every theorem of the project whose statement uses only Mathlib
 notions (340 of 2094) was tested automatically: can it be closed by a single Mathlib lemma and its
@@ -1455,16 +1458,19 @@ in Mathlib `v4.36.0`. Replaced:
   `lakefile.toml` (`"CohnElkies"`).
 
 **Gates.** The full gate (`LEAN_NUM_THREADS=3 lake build`, 7195 jobs; no warnings besides the
-challenge's `sorry`s) passes. The other two are blocked by tools with no `v4.37.0` release yet:
+challenge's `sorry`s) passes.
 
-- *Comparator.* Its dependency `lean4export` does not compile with Lean `v4.37.0`
-  (`Lean.Json.Parser.anyCore` changed its type; `Export/Parse.lean`, line 89). With that line
-  reading `Json.Parser.any.run line` in a copy outside the repository (`lake --packages=…`, run on
-  macOS with `fake-landrun.sh`), the comparator accepts the five challenge statements with both the
-  nanoda and the Lean kernel.
+- *Comparator.* The packages `Comparator` and `lean4export` are deprecated: they were merged into
+  Lean in `v4.35.0`, and `lean4export` does not compile with `v4.37.0`. Both were removed from
+  `lakefile.toml` and `lake-manifest.json`; the check is now `lake comparator --config
+  ComparatorChallenges/CohnElkies.json`, with the same challenge, configuration and kernels (Lean
+  and nanoda). The exporter and the kernels come with the toolchain, but its `bin` directory must be
+  put on `PATH` for `nanoda_bin`. The sandbox is `bubblewrap` instead of `landrun`. The workflow no
+  longer builds `landrun`, nanoda and the project beforehand: only Mathlib's cache is fetched, and
+  the project is built inside the sandbox. Run on macOS with `--inadvisably-no-sandbox`, it accepts
+  the five challenge statements with both kernels.
 - *Blueprint.* The `v4.37.0` branch of VersoBlueprint pins a revision of `lean-vir` whose runtime
   exists only for Lean `v4.37.0-rc2` (`LEAN_BUILD_MISMATCH`), so neither the blueprint library nor
   the site builds. With the version check relaxed in a copy outside the repository all chapters
-  compile; the site itself was not rendered.
-
-Until `lean4export` and `lean-vir` support `v4.37.0`, the corresponding two CI workflows fail.
+  compile; the site itself was not rendered. Until VersoBlueprint supports the final `v4.37.0`, the
+  blueprint workflow fails.

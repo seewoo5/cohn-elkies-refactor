@@ -205,9 +205,9 @@ review:
   notes: >-
     Every module compiles with Mathlib's standard linter set and the default maxHeartbeats, with
     no sorry and only the standard axioms; the five main statements were checked against the
-    Mathlib-only challenge ComparatorChallenges/CohnElkies.lean with leanprover/comparator (Lean
-    kernel replay accepted; landrun sandbox only in CI). The informal blueprint (CohnElkiesBlueprint/)
-    links every formalized node to its declaration, and its summary page reports which nodes are
+    Mathlib-only challenge ComparatorChallenges/CohnElkies.lean with leanprover/comparator, since
+    2026-12-16 with its successor `lake comparator` (Lean and nanoda kernels; sandboxed only in CI).
+    The informal blueprint (CohnElkiesBlueprint/) links every formalized node to its declaration, and its summary page reports which nodes are
     formalized. GitHub Actions builds the two libraries, the challenge and the single-file
     assembly on every push, runs the comparator, and deploys the blueprint to GitHub Pages.
     No human line-by-line review yet.
