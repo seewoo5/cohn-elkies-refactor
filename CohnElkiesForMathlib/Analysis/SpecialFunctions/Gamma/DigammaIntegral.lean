@@ -85,7 +85,7 @@ theorem sum_exp_neg_add_mul {t : ℝ} (ht : 0 < t) (m : ℝ) (n : ℕ) :
       exp (-m * t) * (1 - exp (-t) ^ (n + 1)) / (1 - exp (-t)) := by
   have hq1 : exp (-t) ≠ 1 := (exp_lt_one_iff.mpr (by linarith)).ne
   have hterm (k : ℕ) : exp (-(m + k) * t) = exp (-m * t) * exp (-t) ^ k := by
-    rw [← exp_nat_mul, ← exp_add]
+    rw [← exp_natCast_mul, ← exp_add]
     ring_nf
   simp_rw [hterm]
   rw [← Finset.mul_sum, geom_sum_eq hq1, mul_div_assoc, ← neg_div_neg_eq, neg_sub, neg_sub]
@@ -95,7 +95,7 @@ theorem digammaApproximant_eq {t : ℝ} (ht : 0 < t) (m : ℝ) (n : ℕ) :
     digammaApproximant m n t = digammaKernel m t - exp (-n * t) * digammaRemainder m t := by
   have hq1 : 1 - exp (-t) ≠ 0 := (sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))).ne'
   have hn : exp (-(n : ℝ) * t) = exp (-t) ^ n := by
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     ring_nf
   have hE : exp (-(m + 1) * t) = exp (-m * t) * exp (-t) := by
     rw [← exp_add]
@@ -108,7 +108,7 @@ theorem digammaApproximant_eq {t : ℝ} (ht : 0 < t) (m : ℝ) (n : ℕ) :
 theorem integrableOn_digammaApproximant {m : ℝ} (hm : 0 < m) {n : ℕ} (hn : 1 ≤ n) :
     IntegrableOn (digammaApproximant m n) (Ioi 0) :=
   (Frullani.integrableOn_expKernel one_pos (by exact_mod_cast hn)).sub
-    (integrable_finsetSum _ fun k _ ↦ integrableOn_exp_neg_mul_Ioi (by positivity))
+    (integrable_finsetSum _ fun k _ ↦ exp_neg_integrableOn_Ioi 0 (by positivity))
 
 /-- `∫₀^∞ ((e^{-t} - e^{-nt}) / t - ∑_{k ≤ n} e^{-(m+k)t}) dt = log n - ∑_{k ≤ n} (m + k)⁻¹`, by
 the Frullani formula and the Laplace integrals. -/
@@ -118,9 +118,9 @@ theorem integral_digammaApproximant {m : ℝ} (hm : 0 < m) {n : ℕ} (hn : 1 ≤
   have hk (k : ℕ) : (0 : ℝ) < m + k := by positivity
   unfold digammaApproximant
   rw [integral_sub (Frullani.integrableOn_expKernel one_pos (by exact_mod_cast hn))
-      (integrable_finsetSum _ fun k _ ↦ integrableOn_exp_neg_mul_Ioi (hk k)),
+      (integrable_finsetSum _ fun k _ ↦ exp_neg_integrableOn_Ioi 0 (hk k)),
     Frullani.integral_expKernel one_pos (by exact_mod_cast hn), div_one,
-    integral_finsetSum _ fun k _ ↦ integrableOn_exp_neg_mul_Ioi (hk k)]
+    integral_finsetSum _ fun k _ ↦ exp_neg_integrableOn_Ioi 0 (hk k)]
   congr 1
   exact Finset.sum_congr rfl fun k _ ↦ integral_exp_neg_mul_Ioi (hk k)
 
@@ -132,7 +132,7 @@ theorem norm_exp_neg_mul_mul_digammaRemainder_le {m t : ℝ} (hm : 0 ≤ m) (ht 
 
 theorem integrableOn_exp_neg_mul_mul_digammaRemainder {m a : ℝ} (hm : 0 ≤ m) (ha : 0 < a) :
     IntegrableOn (fun t ↦ exp (-a * t) * digammaRemainder m t) (Ioi 0) := by
-  refine ((integrableOn_exp_neg_mul_Ioi ha).const_mul (m + 1)).mono' ?_ ?_
+  refine ((exp_neg_integrableOn_Ioi 0 ha).const_mul (m + 1)).mono' ?_ ?_
   · exact (by unfold digammaRemainder; fun_prop :
       Measurable fun t : ℝ ↦ exp (-a * t) * digammaRemainder m t).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -142,7 +142,7 @@ theorem integrableOn_exp_neg_mul_mul_digammaRemainder {m a : ℝ} (hm : 0 ≤ m)
 theorem norm_integral_exp_neg_mul_mul_digammaRemainder_le {m a : ℝ} (hm : 0 ≤ m) (ha : 0 < a) :
     ‖∫ t in Ioi (0 : ℝ), exp (-a * t) * digammaRemainder m t‖ ≤ (m + 1) * a⁻¹ := by
   rw [← integral_exp_neg_mul_Ioi ha, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le ((integrableOn_exp_neg_mul_Ioi ha).const_mul (m + 1)) ?_
+  refine norm_integral_le_of_norm_le ((exp_neg_integrableOn_Ioi 0 ha).const_mul (m + 1)) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact norm_exp_neg_mul_mul_digammaRemainder_le hm ht a
 

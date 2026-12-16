@@ -5,20 +5,14 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import CohnElkiesForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
-# Trigonometric and hyperbolic trigonometric functions
+# The hyperbolic cotangent on the positive half-line
 
-This file defines the hyperbolic cotangent `coth x = cosh x / sinh x`, the reciprocal of
-`Real.tanh` (with the junk value `coth 0 = 0`), and proves its elementary properties on
-`(0, ∞)` together with the integrability of the weights built from `log ∘ coth`.
-
-## Main definitions
-
-* `Real.coth`: the hyperbolic cotangent, `coth x = cosh x / sinh x`.
+This file complements Mathlib's `Real.coth` with its derivative and monotonicity on `(0, ∞)`,
+bounds for `log ∘ coth` there, and the integrability of the weights built from `log ∘ coth`.
 
 ## Main results
 
-* `Real.coth_pos`, `Real.log_coth_nonneg`: `coth` is positive and `log ∘ coth` is nonnegative
-  on `(0, ∞)`.
+* `Real.log_coth_nonneg`: `log ∘ coth` is nonnegative on `(0, ∞)`.
 * `Real.hasDerivAt_coth`, `Real.antitoneOn_coth`, `Real.antitoneOn_log_coth`: `coth` is
   differentiable with derivative `-(sinh x)⁻¹ ^ 2`, and both `coth` and `log ∘ coth` are
   antitone on `(0, ∞)`.
@@ -40,34 +34,14 @@ open Filter MeasureTheory Set
 
 namespace Real
 
-/-- The hyperbolic cotangent `coth x = cosh x / sinh x`. -/
-@[pp_nodot]
-noncomputable def coth (x : ℝ) : ℝ := cosh x / sinh x
-
-theorem coth_eq_cosh_div_sinh (x : ℝ) : coth x = cosh x / sinh x := rfl
-
-theorem coth_eq_inv_tanh (x : ℝ) : coth x = (tanh x)⁻¹ := by
-  rw [coth_eq_cosh_div_sinh, tanh_eq_sinh_div_cosh, inv_div]
-
-@[simp]
-theorem coth_zero : coth 0 = 0 := by simp [coth]
-
-/-- `coth` is positive on `(0, ∞)`. -/
-theorem coth_pos {x : ℝ} (hx : 0 < x) : 0 < coth x :=
-  div_pos (cosh_pos x) (Real.sinh_pos_iff.mpr hx)
-
-/-- `coth x ≥ 1` for `x > 0`, hence `log (coth x)` is nonnegative there. -/
-theorem log_coth_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ log (coth x) := by
-  refine Real.log_nonneg ?_
-  have hsinh : 0 < sinh x := Real.sinh_pos_iff.mpr hx
-  unfold coth
-  rw [le_div_iff₀ hsinh, one_mul, Real.sinh_eq, Real.cosh_eq]
-  linarith [exp_pos (-x)]
+/-- `coth x > 1` for `x > 0`, hence `log (coth x)` is nonnegative there. -/
+theorem log_coth_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ log (coth x) :=
+  Real.log_nonneg (coth_gt_one hx).le
 
 /-- The derivative of `coth` at a point `x > 0` is `-(sinh x)⁻¹ ^ 2`. -/
 theorem hasDerivAt_coth {x : ℝ} (hx : 0 < x) : HasDerivAt coth (-(sinh x)⁻¹ ^ 2) x := by
   have hsinh : sinh x ≠ 0 := (Real.sinh_pos_iff.mpr hx).ne'
-  unfold coth
+  rw [funext coth_eq_cosh_div_sinh]
   convert! (Real.hasDerivAt_cosh x).div (Real.hasDerivAt_sinh x) hsinh using 1
   rw [div_eq_mul_inv]
   have hidentity := Real.cosh_sq_sub_sinh_sq x
@@ -85,7 +59,7 @@ theorem antitoneOn_coth : AntitoneOn coth (Ioi (0 : ℝ)) := by
 
 /-- `fun x ↦ log (coth x)` is antitone on `(0, ∞)`. -/
 theorem antitoneOn_log_coth : AntitoneOn (fun x : ℝ ↦ log (coth x)) (Ioi (0 : ℝ)) :=
-  fun _x hx _y hy hxy ↦ Real.log_le_log (coth_pos hy) (antitoneOn_coth hx hy hxy)
+  fun _x hx _y hy hxy ↦ Real.log_le_log (coth_pos_of_pos hy) (antitoneOn_coth hx hy hxy)
 
 /-- A crude bound for `log (coth (π x) / x)` on `(0, ∞)`, linear in `x` and in `log x`. -/
 theorem abs_log_coth_div_le {x : ℝ} (hx : 0 < x) :
@@ -114,8 +88,8 @@ theorem abs_log_coth_div_le {x : ℝ} (hx : 0 < x) :
   have hlogpi : |log (π * x)| ≤ |log π| + |log x| := by
     rw [Real.log_mul pi_ne_zero hx.ne']
     simpa [sub_neg_eq_add] using abs_sub (log π) (-(log x))
-  unfold coth
-  rw [Real.log_div (div_ne_zero hcosh.ne' hsinh.ne') hx.ne', Real.log_div hcosh.ne' hsinh.ne']
+  rw [coth_eq_cosh_div_sinh, Real.log_div (div_ne_zero hcosh.ne' hsinh.ne') hx.ne',
+    Real.log_div hcosh.ne' hsinh.ne']
   have h1 := abs_sub (log (cosh (π * x))) (log (sinh (π * x)))
   have h2 := abs_sub (log (cosh (π * x)) - log (sinh (π * x))) (log x)
   linarith
@@ -129,9 +103,9 @@ theorem log_coth_le_four_mul_exp_neg_two_mul {x : ℝ} (hx : 1 ≤ x) :
     have hbig : 2 ≤ exp x := by nlinarith [Real.add_one_le_exp x]
     rw [Real.sinh_eq]
     linarith [Real.exp_le_one_iff.mpr (by linarith : -x ≤ 0)]
-  calc log (coth x) ≤ coth x - 1 := Real.log_le_sub_one_of_pos (coth_pos hxpos)
+  calc log (coth x) ≤ coth x - 1 := Real.log_le_sub_one_of_pos (coth_pos_of_pos hxpos)
     _ = exp (-x) / sinh x := by
-        unfold coth
+        rw [coth_eq_cosh_div_sinh]
         field_simp [hsinh.ne']
         rw [Real.cosh_eq, Real.sinh_eq]
         ring
@@ -162,7 +136,7 @@ theorem log_coth_pi_mul_abs_div_two_le {y : ℝ} (hy : y ≠ 0) (hsmall : |y| �
     log (coth (π * |y| / 2)) ≤
       π + |log π| + 3 * (|log (|y|)| + |log (2 : ℝ)|) := by
   have hu : 0 < |y| / 2 := by positivity
-  have hcoth : 0 < coth (π * (|y| / 2)) := coth_pos (mul_pos pi_pos hu)
+  have hcoth : 0 < coth (π * (|y| / 2)) := coth_pos_of_pos (mul_pos pi_pos hu)
   have hloghalf : |log (|y| / 2)| ≤ |log (|y|)| + |log (2 : ℝ)| := by
     rw [Real.log_div (abs_ne_zero.mpr hy) two_ne_zero]
     exact abs_sub _ _
@@ -190,7 +164,7 @@ theorem integrable_log_coth_pi_mul_abs_div_two :
   refine hmajor.mono' ?_ ?_
   · have harg : Measurable fun y : ℝ ↦ π * |y| / 2 := by fun_prop
     have hcoth : Measurable fun y : ℝ ↦ coth (π * |y| / 2) := by
-      unfold coth
+      simp only [coth_eq_cosh_div_sinh]
       exact (Real.continuous_cosh.measurable.comp harg).div
         (Real.continuous_sinh.measurable.comp harg)
     exact hcoth.log.aestronglyMeasurable
@@ -200,7 +174,7 @@ theorem integrable_log_coth_pi_mul_abs_div_two :
         3 * (exp ((-1 : ℝ) * |y|) * |log (|y|)|)) := by positivity
     by_cases hy : y = 0
     · subst y
-      simp only [coth, abs_zero, mul_zero, zero_div, cosh_zero, sinh_zero, div_zero, log_zero,
+      simp only [coth_zero, abs_zero, mul_zero, zero_div, log_zero,
         norm_zero, hA, exp_zero, mul_one, add_zero, ge_iff_le]
       positivity
     rw [Real.norm_eq_abs, abs_of_nonneg (log_coth_nonneg (by positivity))]
@@ -240,9 +214,9 @@ private theorem integrableOn_exp_neg_mul_mul_log_coth_div_Ioi {a : ℝ} (ha : 0 
       |log π|)).add ((integrableOn_exp_neg_mul_mul_abs_log_div_two_Ioi ha).const_mul 2)
   have hratio : ∀ y ∈ Ioi (0 : ℝ), 0 < coth (π * y / 2) / (y / 2) := fun y hy ↦ by
     have hy' : 0 < y := hy
-    exact div_pos (coth_pos (by positivity)) (by positivity)
+    exact div_pos (coth_pos_of_pos (by positivity)) (by positivity)
   have hcont : ContinuousOn (fun y : ℝ ↦ coth (π * y / 2) / (y / 2)) (Ioi (0 : ℝ)) := by
-    unfold coth
+    simp only [coth_eq_cosh_div_sinh]
     exact ContinuousOn.div (ContinuousOn.div (by fun_prop) (by fun_prop)
       (fun y hy ↦ Real.sinh_ne_zero.mpr (by have hy' : 0 < y := hy; positivity)))
       (by fun_prop) fun y hy ↦ by have hy' : 0 < y := hy; positivity

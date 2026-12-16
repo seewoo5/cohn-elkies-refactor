@@ -278,7 +278,7 @@ lemma finite_axisCellLattice_inter_ball (L : ℝ) (hL : 0 < L) (R : ℝ) :
   refine ((ZSpan.setFinite_inter (axisCellBasis (d := d) L hL)
     (Metric.isBounded_ball (x := (0 : EuclideanSpace ℝ (Fin d))) (r := R))).preimage
     (f := fun g : axisCellLattice (d := d) L hL ↦ (g : EuclideanSpace ℝ (Fin d)))
-    Subtype.val_injective.injOn).subset fun g hg ↦ ⟨hg, g.2⟩
+    Subtype.val_injective.injOn).subset fun g hg ↦ ⟨hg, g.property⟩
 
 end PeriodicConstantApprox
 

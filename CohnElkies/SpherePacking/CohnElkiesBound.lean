@@ -581,7 +581,7 @@ theorem LinearProgrammingBound' [Nonempty P.centers] (hne_zero : f ≠ 0)
   have hfunction : 0 < (f 0).re :=
     test_function_positive_at_origin hne_zero hReal hRealFourier hCohnElkies₂
   have hball : volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2)) ≠ 0 :=
-    (EuclideanSpace.euclidean_ball_volume_positive (0 : EuclideanSpace ℝ (Fin d))
+    (Metric.measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d))
       (by norm_num : (0 : ℝ) < 1 / 2)).ne'
   by_cases hfourier_zero : (𝓕 f 0).re = 0
   · simp [hfourier_zero, div_eq_mul_inv, (Real.toNNReal_pos.mpr hfunction).ne',

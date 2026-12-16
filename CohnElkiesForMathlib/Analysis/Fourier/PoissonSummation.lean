@@ -226,8 +226,8 @@ theorem integral_pi_eq_integral_cell (g : UnitAddTorus (Fin d) → ℂ) :
 lemma mFourier_torusMk_eq (n : Fin d → ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     UnitAddTorus.mFourier n (torusMk x) =
       Complex.exp (2 * π * I * ∑ i : Fin d, (n i : ℝ) * x i) := by
-  simpa [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusMk, fourier_coe_apply, Finset.mul_sum,
-    mul_assoc, mul_left_comm, mul_comm] using
+  simpa [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusMk, AddCircle.fourier_coe_apply,
+    Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using
     (Complex.exp_sum (s := (Finset.univ : Finset (Fin d)))
       (f := fun i : Fin d ↦ 2 * π * I * ((n i : ℝ) * x i))).symm
 
@@ -345,8 +345,8 @@ def periodization : C(EuclideanSpace ℝ (Fin d), ℂ) :=
 
 lemma periodization_apply (x : EuclideanSpace ℝ (Fin d)) :
     periodization f x = ∑' ℓ : referenceIntegerLattice d, f (x + (ℓ : EuclideanSpace ℝ (Fin d))) :=
-  (ContinuousMap.tsum_apply (ContinuousMap.summable_of_locally_summable_norm
-    (summable_norm_restrict_translate (referenceIntegerLattice d) f)) x).symm
+  tsum_apply (ContinuousMap.summable_of_locally_summable_norm
+    (summable_norm_restrict_translate (referenceIntegerLattice d) f)) x
 
 @[simp] lemma periodization_add_lattice (x : EuclideanSpace ℝ (Fin d))
     (ℓ₀ : referenceIntegerLattice d) : periodization f (x + ℓ₀) = periodization f x := by

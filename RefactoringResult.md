@@ -524,7 +524,7 @@ in `Asymptotics/Main`; the sphere-packing modules depend only on `Basic` and `As
 | `Analysis/Complex/Subharmonic/Defs` | `EReal.truncateToReal a x = (max x a).toReal` with its order and measurability API; `SubharmonicOn u U` for `u : ℂ → EReal` (upper semicontinuous, `≠ ⊤`, sub-mean-value inequality through the truncations), circle integrability of the truncations, `SubharmonicOn.mono` (§7) |
 | `Analysis/Complex/Subharmonic/Basic` | harmonic ⇒ subharmonic, `u + h` for harmonic `h`, `log ‖f‖` subharmonic for analytic `f` (Jensen), the upper semicontinuous regularization, the strong maximum principle `SubharmonicOn.eqOn_const_of_isMaxOn` and the weak one `SubharmonicOn.le_zero_of_limsup_frontier` (§7) |
 | `Analysis/Complex/Subharmonic/HalfPlane` | the extended maximum principle on the upper half-plane with a finite exceptional boundary set (`SubharmonicOn.le_zero_of_halfPlane`), Ahlfors's Poisson principle `SubharmonicOn.le_poissonIntegralHalfPlane` and its form `AnalyticOnNhd.log_norm_le_poissonIntegralHalfPlane` for `log ‖f‖` (§7) |
-| `Analysis/Complex/Trigonometric` | the hyperbolic cotangent `Real.coth = cosh / sinh`, which Mathlib lacks (it has `tanh`, `artanh`, `cot`): positivity, derivative, antitonicity of `coth` and of `log ∘ coth`, the bounds `log (coth x) ≤ 4 exp (-2x)` and `abs_log_coth_div_le`, and the integrability of `log (coth (π|y|/2))` and of its damped quotient |
+| `Analysis/Complex/Trigonometric` | complements of Mathlib's hyperbolic cotangent `Real.coth` (in Mathlib since `v4.37.0`, §14): derivative, antitonicity of `coth` and of `log ∘ coth`, the bounds `log (coth x) ≤ 4 exp (-2x)` and `abs_log_coth_div_le`, and the integrability of `log (coth (π|y|/2))` and of its damped quotient |
 | `Analysis/Fourier/CompactSupport` | a function and its Fourier transform cannot both be compactly supported (`Real.ae_eq_zero_of_hasCompactSupport_fourierIntegral`), via the entire Fourier–Laplace transform along a ray |
 | `Analysis/Fourier/EigenfunctionConcentration` | eigenfunctions of the Fourier transform do not concentrate on a ball (`Real.exists_pos_le_setIntegral_norm_compl_closedBall_of_fourier_eq_mul`), by weak compactness and the compact-support theorem |
 | `Analysis/Fourier/FourierTransform` | `Real.fourier_comp_linearEquiv` |
@@ -536,7 +536,7 @@ in `Asymptotics/Main`; the sphere-packing modules depend only on `Basic` and `As
 | `Analysis/SpecialFunctions/ImproperIntegrals` | integrability of even functions, `e^{-a|x|}`, `|x|^n e^{-a|x|}`, `e^{-a|x|}|log|x||` |
 | `Analysis/SpecialFunctions/Stirling` | `log k!/k − log k → −1` |
 | `MeasureTheory/Measure/Haar/Compact` | a Haar measure on a compact group is right invariant (`IsHaarMeasure.isMulRightInvariant_of_compactSpace`, with the additive version): compact groups are unimodular |
-| `Topology/Algebra/InfiniteSum/ENat` | the `ℕ∞`-valued `tsum` API |
+| `Topology/Algebra/InfiniteSum/ENat` | `ℕ∞`-valued sums of constants and `Set.encard` of a disjoint union (the general `tsum` API is Mathlib's, §14) |
 | `Topology/Sequences` | `Filter.tendsto_of_even_odd` |
 
 Kept in the project by judgement (entangled with project notions): the strip Poisson kernels
@@ -1401,3 +1401,70 @@ Full gate (`LEAN_NUM_THREADS=3 lake build`, 7113 jobs; no warnings besides the c
 `sorry`s), blueprint library and site (`scripts/ci-pages.sh`) pass; the comparator (run on macOS
 with Comparator's development `fake-landrun.sh` in place of `landrun`) accepts the five challenge
 statements with both the nanoda and the Lean kernel.
+
+## 14. Toolchain update to Lean/Mathlib `v4.37.0`; duplicates of Mathlib removed (2026-12-16)
+
+At the owner's request the project moved from Lean/Mathlib `v4.36.0` to `v4.37.0`
+(`lean-toolchain`; `lakefile.toml`: `mathlib` at its `v4.37.0` tag, `VersoBlueprint` at its
+`v4.37.0` branch; `lake update`). `Comparator` stays at `v4.35.0`, still its latest tag.
+
+**Material now taken from Mathlib.** Every theorem of the project whose statement uses only Mathlib
+notions (340 of 2094) was tested automatically: can it be closed by a single Mathlib lemma and its
+own hypotheses? (One test timed out: `Real.inner_toLp_indicator_fourierChar_toLp`.) The definitions
+were compared by hand. Much of what was found, such as the sums and `Function.IsRadial`, was already
+in Mathlib `v4.36.0`. Replaced:
+
+- *Hyperbolic cotangent.* Mathlib has `Real.coth` now (Mathlib #43902, #47095), with the name the
+  project used, so the local definition had to go: the definition, `coth_eq_cosh_div_sinh`,
+  `coth_eq_inv_tanh`, `coth_zero` and `coth_pos` (now `Real.coth_pos_of_pos`) were removed from
+  `Analysis/Complex/Trigonometric.lean`, and `log_coth_nonneg` follows from `Real.coth_gt_one`. The
+  derivative, the monotonicity and the bounds and integrability of `log ∘ coth` stay. Mathlib
+  defines `Real.coth` as the real part of `Complex.coth`, so proofs rewrite with
+  `Real.coth_eq_cosh_div_sinh` instead of unfolding.
+- *`ℕ∞`-valued sums.* The general lemmas of `Mathlib/Topology/Algebra/InfiniteSum/Order.lean`
+  (`CompleteLattice.hasSum`, `CompleteLattice.summable`, `tsum_eq_iSup_sum`,
+  `tsum_comp_le_tsum_of_injective`, `tsum_le_tsum_comp_of_surjective`,
+  `tsum_comp_eq_tsum_of_bijective`, `tsum_sigma'`, `tsum_iUnion_eq_tsum`) replace eight lemmas of
+  `Topology/Algebra/InfiniteSum/ENat.lean`; the sums of constants and
+  `Set.encard_disjoint_union_eq_tsum` stay.
+- *Radial functions.* `CohnElkies.IsRadial` is Mathlib's `Function.IsRadial`
+  (`Analysis/Normed/Group/RadialFunction.lean`), exported under its short name by
+  `CohnElkies/Basic.lean`. The points are strict-implicit there: `hf x y hxy` became `hf hxy`. The
+  lemmas used with dot notation are in Mathlib's namespace (`Function.IsRadial.fourier`, `.dilate`,
+  `.neg_apply`, `.tailIntegral`). The comparator challenge does not mention radiality.
+- *Smaller ones.* `orthogonal_isCompact` and the `CompactSpace` instance of `O(d)`
+  (`Matrix.isCompact_unitary` and its instance); `translate` of a test function
+  (`SchwartzMap.compSubConstCLM`); `integrableOn_exp_neg_mul_Ioi` (`exp_neg_integrableOn_Ioi`);
+  `EuclideanSpace.euclidean_ball_volume_positive` (`Metric.measure_ball_pos`).
+
+**Changes needed by the update.**
+
+- `MemLp` is no longer defined by `eLpNorm … < ∞`: `memLp_indicator_of_ae_norm_le` goes through
+  `memLp_indicator_iff_restrict`; `SchwartzMap.memLp` takes `p ≠ 0` (`SignUncertainty/AppendixA`).
+- `ℝ≥0` is the structure `Nonneg ℝ`, no longer a subtype: `Continuous.nonnegMk` instead of
+  `Continuous.subtype_mk` (`LowerBound/Balanced`).
+- The weak topologies are characterized by `LinearMap.IsWeak`
+  (`InnerProductSpace/WeakSequentialCompactness`).
+- `Subharmonic/Basic` imports `IntervalIntegral.Periodic`, which Mathlib now imports privately.
+- Deprecated names replaced: `exp_nat_mul` → `exp_natCast_mul`, `continuous_subtype_val` →
+  `continuous_subtypeVal`, `Complex.mul_cpow_ofReal_nonneg` → `Complex.ofReal_mul_cpow`,
+  `LinearEquiv.coe_coe` → `LinearEquiv.coe_toLinearMap`, `fourier_coe_apply` →
+  `AddCircle.fourier_coe_apply`, `ContinuousMap.tsum_apply` → `tsum_apply`. A new style linter
+  rejects `.1`/`.2` on subtypes: `.val`/`.property` (`SpherePacking/*`, `SignUncertainty/Basic`).
+- The option `verso.blueprint.project`, mandatory since VersoBlueprint `v4.37.0`, is set in
+  `lakefile.toml` (`"CohnElkies"`).
+
+**Gates.** The full gate (`LEAN_NUM_THREADS=3 lake build`, 7195 jobs; no warnings besides the
+challenge's `sorry`s) passes. The other two are blocked by tools with no `v4.37.0` release yet:
+
+- *Comparator.* Its dependency `lean4export` does not compile with Lean `v4.37.0`
+  (`Lean.Json.Parser.anyCore` changed its type; `Export/Parse.lean`, line 89). With that line
+  reading `Json.Parser.any.run line` in a copy outside the repository (`lake --packages=…`, run on
+  macOS with `fake-landrun.sh`), the comparator accepts the five challenge statements with both the
+  nanoda and the Lean kernel.
+- *Blueprint.* The `v4.37.0` branch of VersoBlueprint pins a revision of `lean-vir` whose runtime
+  exists only for Lean `v4.37.0-rc2` (`LEAN_BUILD_MISMATCH`), so neither the blueprint library nor
+  the site builds. With the version check relaxed in a copy outside the repository all chapters
+  compile; the site itself was not rendered.
+
+Until `lean4export` and `lean-vir` support `v4.37.0`, the corresponding two CI workflows fail.

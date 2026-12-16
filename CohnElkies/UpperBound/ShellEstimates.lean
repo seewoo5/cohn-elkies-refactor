@@ -977,7 +977,7 @@ theorem saddleSmallRadiusPhase_pole_factorization (ε ℓ : ℝ) (n : ℕ) :
         Real.exp (ℓ * (h_εI ε (1 + 2 * (n : ℝ) / ℓ) - h_εI ε 1) - 2 * (n : ℝ) * h₁' ε) := by
   rw [show ℓ * h_εI ε (1 + 2 * (n : ℝ) / ℓ) = ℓ * h_εI ε 1 + (n : ℝ) * (2 * h₁' ε) +
       (ℓ * (h_εI ε (1 + 2 * (n : ℝ) / ℓ) - h_εI ε 1) - 2 * (n : ℝ) * h₁' ε) by ring,
-    Real.exp_add, Real.exp_add, Real.exp_nat_mul]
+    Real.exp_add, Real.exp_add, Real.exp_natCast_mul]
 
 theorem poleResiduePlus_mul_pow_eq_smallCoefficient {ε ℓ : ℝ} (hε : 0 < ε) (hℓ : 0 < ℓ)
     (n : ℕ) (r : ℝ) :

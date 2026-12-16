@@ -370,7 +370,7 @@ theorem logProfile_weighted_eq {d : ℕ} (hd : 0 < d) (f : TestFunction d) (hrea
     Complex.ext rfl (by simpa using radialProfile_real hd f hreal (R * exp v))
   have hexp := congrArg (fun x : ℝ ↦ (x : ℂ))
     (show exp (-a * v) * (R * exp v) ^ d = R ^ d * exp (((d : ℝ) - a) * v) by
-      rw [mul_pow, ← Real.exp_nat_mul, mul_left_comm, ← Real.exp_add]
+      rw [mul_pow, ← Real.exp_natCast_mul, mul_left_comm, ← Real.exp_add]
       congr 2
       ring)
   unfold φ_g

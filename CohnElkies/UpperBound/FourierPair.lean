@@ -150,7 +150,7 @@ theorem X_fℝ_of_source {d : ℕ} (hd : 0 < d) {F G : ℝ → ℂ}
 
 /-- A test function of the form `x ↦ F ‖x‖` is radial. -/
 theorem isRadial_of_source {d : ℕ} {F : ℝ → ℂ} {f : TestFunction d}
-    (hf : ∀ x : Euclidean d, f x = F ‖x‖) : IsRadial f := fun x y hxy ↦ by
+    (hf : ∀ x : Euclidean d, f x = F ‖x‖) : IsRadial f := fun x y (hxy : ‖x‖ = ‖y‖) ↦ by
   rw [hf x, hf y, hxy]
 
 /-! ### The Fourier data of the profiles `f_P` -/

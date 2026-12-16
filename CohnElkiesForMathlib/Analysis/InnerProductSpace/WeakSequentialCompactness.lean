@@ -52,7 +52,8 @@ functional converges. -/
 theorem tendsto_toWeakSpace_iff_forall_tendsto {l : Filter α} {u : α → E} {y : E} :
     Tendsto (fun a ↦ toWeakSpace 𝕜 E (u a)) l (𝓝 (toWeakSpace 𝕜 E y)) ↔
       ∀ f : StrongDual 𝕜 E, Tendsto (fun a ↦ f (u a)) l (𝓝 (f y)) :=
-  WeakBilin.tendsto_iff_forall_eval_tendsto _ (topDualPairing_flip_injective 𝕜 E)
+  LinearMap.IsWeak.tendsto_iff_forall_eval_tendsto (B := WeakSpace.pairing 𝕜 E)
+    (topDualPairing_flip_injective 𝕜 E)
 
 end SeparatingDual
 
@@ -105,7 +106,7 @@ theorem isSeqCompact_toWeakSpace_image_closedBall (x₀ : E) (r : ℝ) :
   · refine (tendsto_toWeakSpace_iff_forall_tendsto_inner_left (u := fun n ↦ x' (φ n))).mpr
       fun z ↦ ?_
     rw [toDual_symm_apply]
-    exact ((WeakDual.eval_continuous z).tendsto ℓ).comp hlim
+    exact WeakDual.tendsto_iff_forall_eval_tendsto.mp hlim z
 
 /-- Every bounded sequence in a separable Hilbert space has a weakly convergent subsequence: if
 `‖x n‖ ≤ C` for all `n`, there are a strictly increasing `φ` and `y` with `‖y‖ ≤ C` such that

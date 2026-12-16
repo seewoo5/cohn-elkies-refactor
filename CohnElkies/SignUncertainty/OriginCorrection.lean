@@ -117,7 +117,7 @@ theorem integrable_ofReal_gaussianDifference {t : ℝ} (ht : 0 < t) :
 
 theorem isRadial_gaussianDifference (t : ℝ) : IsRadial (gaussianDifference d t) :=
   fun x y h ↦ by
-    simp only [gaussianDifference, gaussianReal_eq_of_norm_eq _ x y h]
+    simp only [gaussianDifference, gaussianReal_eq_of_norm_eq _ h]
 
 theorem continuous_fourierGaussianDifference (t : ℝ) :
     Continuous (fourierGaussianDifference d t) :=
@@ -136,7 +136,7 @@ theorem integrable_ofReal_fourierGaussianDifference {t : ℝ} (ht : 0 < t) :
 theorem isRadial_fourierGaussianDifference (t : ℝ) :
     IsRadial (fourierGaussianDifference d t) :=
   fun x y h ↦ by
-    simp only [fourierGaussianDifference, gaussianReal_eq_of_norm_eq _ x y h]
+    simp only [fourierGaussianDifference, gaussianReal_eq_of_norm_eq _ h]
 
 /-- `𝓕φ_t(ξ) = (t^{-d/2} e^{-π|ξ|²/t} - (2t)^{-d/2} e^{-π|ξ|²/(2t)}) / (t^{-d/2} - (2t)^{-d/2})`. -/
 theorem fourier_gaussianDifference {t : ℝ} (ht : 0 < t) (ξ : Euclidean d) :
@@ -260,8 +260,8 @@ theorem integrable_ofReal_gaussianPerturbation {t : ℝ} (ht : 0 < t) :
 
 theorem isRadial_gaussianPerturbation (t : ℝ) : IsRadial (gaussianPerturbation d t) :=
   fun x y h ↦ by
-    simp only [gaussianPerturbation, isRadial_gaussianDifference t x y h,
-      isRadial_fourierGaussianDifference t x y h]
+    simp only [gaussianPerturbation, isRadial_gaussianDifference t h,
+      isRadial_fourierGaussianDifference t h]
 
 @[simp] theorem gaussianPerturbation_apply_zero (hd : 0 < d) {t : ℝ} (ht : 0 < t) :
     gaussianPerturbation d t 0 = -1 := by

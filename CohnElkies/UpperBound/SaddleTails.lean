@@ -34,7 +34,7 @@ theorem saddleGaussianTailWeight_nonneg (T : ℝ) : 0 ≤ saddleGaussianTailWeig
 /-- If `|T| ≤ e ^ x` for some `x ≥ 0`, the cubic weight is at most `2 e ^ (3x)`. -/
 theorem saddleGaussianTailWeight_le_two_exp_three {T x : ℝ} (hx : 0 ≤ x) (hT : |T| ≤ exp x) :
     saddleGaussianTailWeight T ≤ 2 * exp (3 * x) := by
-  have hexp : exp (3 * x) = exp x ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+  have hexp : exp (3 * x) = exp x ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
   have hone : 1 ≤ exp (3 * x) := Real.one_le_exp (by positivity)
   have hcube : |T| ^ 3 ≤ exp (3 * x) := by
     rw [hexp]; exact pow_le_pow_left₀ (abs_nonneg T) hT 3
@@ -186,7 +186,7 @@ theorem eventually_saddleGaussianOuterPhi_uniform_polynomial {B Q c δ₀ K : �
       (div_pos hκ hKpos)] with ℓ hℓ δ hδ
     have hη : (0 : ℝ) < 2 + δ := by linarith [hδ₀.trans hδ]
     have hpower : (2 + δ) ^ 4 = exp (4 * log (2 + δ)) := by
-      rw [← Real.exp_log hη, ← Real.exp_nat_mul, Real.exp_log hη]
+      rw [← Real.exp_log hη, ← Real.exp_natCast_mul, Real.exp_log hη]
       norm_num
     have hproduct : exp ((B + 1) / 2 * δ) * exp (4 * log (2 + δ)) *
         exp (-c * ℓ * Q * exp (B * δ)) = exp (saddleGaussianOuterPhi B Q c ℓ δ) := by

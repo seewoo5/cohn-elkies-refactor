@@ -168,23 +168,13 @@ theorem translate_decay_bound (f : TestFunction d) (y : Euclidean d) (k n : ℕ)
           (SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℂ) (m := (k, n)) le_rfl le_rfl f (x - y))
           (by positivity)
 
-/-- The translate `x ↦ f (x - y)` of a test function. -/
-def translate (f : TestFunction d) (y : Euclidean d) : TestFunction d where
-  toFun x := f (x - y)
-  smooth' := (f.smooth ⊤).comp (contDiff_id.sub contDiff_const)
-  decay' k n := ⟨_, translate_decay_bound f y k n⟩
-
-@[simp] theorem translate_apply (f : TestFunction d) (y x : Euclidean d) :
-    translate f y x = f (x - y) :=
-  rfl
-
 theorem iteratedFDeriv_translate (f : TestFunction d) (y : Euclidean d) (n : ℕ) (x : Euclidean d) :
-    iteratedFDeriv ℝ n (translate f y : Euclidean d → ℂ) x =
+    iteratedFDeriv ℝ n (f.compSubConstCLM ℂ y : Euclidean d → ℂ) x =
       iteratedFDeriv ℝ n (f : Euclidean d → ℂ) (x - y) :=
   iteratedFDeriv_comp_sub n y x
 
 theorem seminorm_translate_le (f : TestFunction d) (y : Euclidean d) (k n : ℕ) :
-    SchwartzMap.seminorm ℂ k n (translate f y) ≤
+    SchwartzMap.seminorm ℂ k n (f.compSubConstCLM ℂ y) ≤
       (1 + ‖y‖) ^ k *
         (2 ^ k * (Finset.Iic (k, n)).sup (fun m ↦ SchwartzMap.seminorm ℂ m.1 m.2) f) :=
   SchwartzMap.seminorm_le_bound ℂ k n _
@@ -204,14 +194,14 @@ variable {d : ℕ}
 def schwartzConvolution (h : Euclidean d → ℂ) (hh : AEStronglyMeasurable h volume)
     (hmom : ∀ k : ℕ, Integrable fun a ↦ (1 + ‖a‖) ^ k * ‖h a‖) (f : TestFunction d) :
     TestFunction d :=
-  schwartzIntegral volume (fun a ↦ h a • translate f a)
+  schwartzIntegral volume (fun a ↦ h a • f.compSubConstCLM ℂ a)
     (fun k n a ↦ ‖h a‖ * ((1 + ‖a‖) ^ k *
       (2 ^ k * (Finset.Iic (k, n)).sup (fun m ↦ SchwartzMap.seminorm ℂ m.1 m.2) f)))
     (fun n x ↦ by
-      have heq : ∀ a, iteratedFDeriv ℝ n ((h a • translate f a : TestFunction d) :
+      have heq : ∀ a, iteratedFDeriv ℝ n ((h a • f.compSubConstCLM ℂ a : TestFunction d) :
           Euclidean d → ℂ) x = h a • iteratedFDeriv ℝ n (f : Euclidean d → ℂ) (x - a) := fun a ↦ by
-        change iteratedFDeriv ℝ n (h a • (translate f a : Euclidean d → ℂ)) x = _
-        rw [iteratedFDeriv_const_smul_apply (((translate f a).smooth ⊤).of_le
+        change iteratedFDeriv ℝ n (h a • (f.compSubConstCLM ℂ a : Euclidean d → ℂ)) x = _
+        rw [iteratedFDeriv_const_smul_apply (((f.compSubConstCLM ℂ a).smooth ⊤).of_le
           (mod_cast le_top)).contDiffAt, iteratedFDeriv_translate]
       simp_rw [heq]
       exact hh.smul (((f.smooth ⊤).continuous_iteratedFDeriv (mod_cast le_top)).comp
@@ -230,7 +220,7 @@ theorem schwartzConvolution_apply (h : Euclidean d → ℂ) (hh : AEStronglyMeas
     (x : Euclidean d) :
     schwartzConvolution h hh hmom f x = (h ⋆[ContinuousLinearMap.mul ℂ ℂ] f) x := by
   simp only [schwartzConvolution, schwartzIntegral_apply, convolution_def,
-    ContinuousLinearMap.mul_apply', smul_apply, translate_apply, smul_eq_mul]
+    ContinuousLinearMap.mul_apply', smul_apply, SchwartzMap.compSubConstCLM_apply, smul_eq_mul]
 
 end Mollify
 

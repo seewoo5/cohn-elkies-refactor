@@ -69,11 +69,11 @@ def radialProfile {d : ℕ} (hd : 0 < d) (f : TestFunction d) (r : ℝ) : ℂ :=
 
 theorem radialProfile_norm {d : ℕ} (hd : 0 < d) (f : TestFunction d) (hf : IsRadial f)
     (x : Euclidean d) : radialProfile hd f ‖x‖ = f x :=
-  hf _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+  hf (by simp [norm_smul, norm_radialUnitDirection hd])
 
 theorem radialProfile_neg {d : ℕ} (hd : 0 < d) (f : TestFunction d) (hf : IsRadial f) (r : ℝ) :
     radialProfile hd f (-r) = radialProfile hd f r :=
-  hf _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+  hf (by simp [norm_smul, norm_radialUnitDirection hd])
 
 theorem radialProfile_continuous {d : ℕ} (hd : 0 < d) (f : TestFunction d) :
     Continuous (radialProfile hd f) :=

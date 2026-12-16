@@ -40,7 +40,7 @@ theorem m_ℓ_denominator_ne_zero {ℓ : ℝ} (hℓ : 0 < ℓ) (t : ℝ) :
 theorem gaussianMellin_fourier_radial {d : ℕ} {f : TestFunction d} (hf : IsRadial f) :
     IsRadial (𝓕 f : TestFunction d) := fun x y hxy ↦ by
   let A : Euclidean d ≃ₗᵢ[ℝ] Euclidean d := Submodule.reflection (ℝ ∙ (x - y))ᗮ
-  have hA : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf _ _ (A.norm_map z)
+  have hA : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf (A.norm_map z)
   have hAx : A x = y := Submodule.reflection_sub hxy
   rw [SchwartzMap.fourier_coe, ← hAx, ← Real.fourier_comp_linearIsometry, hA]
 
@@ -184,8 +184,7 @@ theorem mellin_gaussianPairing_fourier {d : ℕ} (f : TestFunction d) (b : ℂ) 
       exact pi_pos.ne
     simp only [smul_eq_mul]
     rw [gaussianPairing_fourier f ha, div_eq_mul_inv (π : ℂ), div_eq_mul_inv (π ^ 2),
-      ← Complex.ofReal_inv,
-      Complex.mul_cpow_ofReal_nonneg pi_pos.le (inv_nonneg.2 ha.le), Complex.ofReal_inv,
+      ← Complex.ofReal_inv, Complex.ofReal_mul_cpow pi_pos.le, Complex.ofReal_inv,
       Complex.inv_cpow _ _ harg, ← Complex.cpow_neg, mul_assoc]
   rw [h, mellin_const_smul, mellin_cpow_smul,
     mellin_comp_inv (fun a : ℝ ↦ gaussianPairing f (π ^ 2 * a)),

@@ -49,21 +49,6 @@ open Matrix MeasureTheory Set
 /-- The orthogonal group `O(d)`, as a subgroup of `d × d` real matrices. -/
 abbrev OrthogonalGroup (d : ℕ) := Matrix.orthogonalGroup (Fin d) ℝ
 
-theorem orthogonal_isCompact (d : ℕ) : IsCompact (Matrix.orthogonalGroup (Fin d) ℝ :
-      Set (Matrix (Fin d) (Fin d) ℝ)) := by
-  refine ((isCompact_Icc (a := (-1 : ℝ)) (b := (1 : ℝ))).matrix).of_isClosed_subset
-    isClosed_unitary fun A hA ↦ ?_
-  change ∀ i j, A i j ∈ Set.Icc (-1 : ℝ) 1
-  intro i j
-  have hsum : (∑ k : Fin d, A i k * A i k) = (1 : ℝ) := by
-    simpa [Matrix.mul_apply] using congrArg (fun B : Matrix (Fin d) (Fin d) ℝ ↦ B i i)
-      ((Matrix.mem_orthogonalGroup_iff (Fin d) ℝ).mp hA)
-  refine abs_le.mp (abs_le_one_iff_mul_self_le_one.2 ?_)
-  exact (Finset.single_le_sum (fun k _ ↦ mul_self_nonneg (A i k)) (Finset.mem_univ j)).trans_eq hsum
-
-instance orthogonalGroupCompactSpace (d : ℕ) : CompactSpace (OrthogonalGroup d) :=
-  isCompact_iff_compactSpace.mp (orthogonal_isCompact d)
-
 instance orthogonalGroupMeasurableSpace (d : ℕ) : MeasurableSpace (OrthogonalGroup d) :=
   borel (OrthogonalGroup d)
 
@@ -107,14 +92,14 @@ theorem continuous_orthogonalAction {d : ℕ} (x : Euclidean d) :
   change Continuous fun U : OrthogonalGroup d ↦
     WithLp.toLp 2 ((U : Matrix (Fin d) (Fin d) ℝ) *ᵥ WithLp.ofLp x)
   exact (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous.comp
-    (continuous_subtype_val.matrix_mulVec continuous_const)
+    (continuous_subtypeVal.matrix_mulVec continuous_const)
 
 theorem orthogonalAction_joint_continuous (d : ℕ) :
     Continuous fun p : OrthogonalGroup d × Euclidean d ↦ orthogonalAction p.1 p.2 := by
   change Continuous fun p : OrthogonalGroup d × Euclidean d ↦
     WithLp.toLp 2 ((p.1 : Matrix (Fin d) (Fin d) ℝ) *ᵥ WithLp.ofLp p.2)
   exact (PiLp.continuous_toLp 2 fun _ : Fin d ↦ ℝ).comp
-    ((continuous_subtype_val.comp continuous_fst).matrix_mulVec
+    ((continuous_subtypeVal.comp continuous_fst).matrix_mulVec
       ((PiLp.continuous_ofLp 2 fun _ : Fin d ↦ ℝ).comp continuous_snd))
 
 /-- The element of `O(d)` represented by a linear isometry of `ℝ^d`. -/
@@ -452,7 +437,7 @@ theorem continuous_orthogonalLinearIsometry_toCLM (d : ℕ) :
   change Continuous fun U : OrthogonalGroup d ↦
     Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) (U : Matrix (Fin d) (Fin d) ℝ)
   exact (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ)).toAlgEquiv.toLinearEquiv.toLinearMap
-    |>.continuous_of_finiteDimensional |>.comp continuous_subtype_val
+    |>.continuous_of_finiteDimensional |>.comp continuous_subtypeVal
 
 theorem continuous_iteratedFDeriv_compIsometry {d : ℕ} (f : TestFunction d) (n : ℕ)
     (x : Euclidean d) :
