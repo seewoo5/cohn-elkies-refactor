@@ -120,9 +120,9 @@ theorem autocorrelation_real (d : ℕ) : IsRealValued (autocorrelation d) := by
 theorem autocorrelation_radial (d : ℕ) : IsRadial (autocorrelation d) := by
   have hfourier : IsRadial (𝓕 (autocorrelation d) : TestFunction d) := fun x y hxy ↦ by
     rw [fourier_autocorrelation_apply, fourier_autocorrelation_apply,
-      (bump_radial d).fourier x y hxy]
+      (bump_radial d).fourier hxy]
   intro x y hxy
-  simpa [fourier_sq_apply] using hfourier.fourier (-x) (-y) (by simpa using hxy)
+  simpa [fourier_sq_apply] using hfourier.fourier (show ‖-x‖ = ‖-y‖ by simpa using hxy)
 
 /-- The autocorrelation of the flat bump is a radial admissible function. -/
 def autocorrelationAdmissible (d : ℕ) : RadialAdmissible d where

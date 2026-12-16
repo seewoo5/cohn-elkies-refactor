@@ -441,7 +441,7 @@ theorem h_ℓ_halfInteger_scaled (k : ℕ) {ℓ R T : ℝ} (hℓeq : ℓ = (k : 
         1 / 2 * log (coth (π * ℓ * |T| / 2)) - 1 / 2 * log (|T| / 2) := by
   have hℓ : 0 < ℓ := by rw [hℓeq]; positivity
   have ht : 0 < |T| / 2 := by positivity
-  have hcoth : 0 < coth (π * ℓ * |T| / 2) := coth_pos (by positivity)
+  have hcoth : 0 < coth (π * ℓ * |T| / 2) := coth_pos_of_pos (by positivity)
   have hraw := h_ℓ_halfInteger k R (mul_ne_zero hℓ.ne' hT)
   rw [← hℓeq] at hraw
   rw [hraw]

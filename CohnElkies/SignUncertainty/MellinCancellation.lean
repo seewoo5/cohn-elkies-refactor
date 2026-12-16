@@ -225,7 +225,7 @@ theorem integral_eq_sphereArea_mul_of_radial (hd : 0 < d) {F : Euclidean d → �
     ∫ x, F x = sphereArea d * ∫ r in Ioi (0 : ℝ), r ^ (d - 1) * F (r • radialUnitDirection hd) := by
   have := nontrivial_euclidean hd
   have hrad : ∀ x, F x = F (‖x‖ • radialUnitDirection hd) := fun x ↦
-    hF _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+    hF (by simp [norm_smul, norm_radialUnitDirection hd])
   calc ∫ x, F x = ∫ x, (fun r : ℝ ↦ F (r • radialUnitDirection hd)) ‖x‖ :=
         integral_congr_ae (.of_forall hrad)
     _ = _ := by
@@ -239,7 +239,7 @@ theorem integrable_iff_of_radial (hd : 0 < d) {F : Euclidean d → ℝ} (hF : Is
       IntegrableOn (fun r : ℝ ↦ r ^ (d - 1) * F (r • radialUnitDirection hd)) (Ioi 0) := by
   have := nontrivial_euclidean hd
   have hrad : F = fun x ↦ (fun r : ℝ ↦ F (r • radialUnitDirection hd)) ‖x‖ := funext fun x ↦
-    hF _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+    hF (by simp [norm_smul, norm_radialUnitDirection hd])
   conv_lhs => rw [hrad]
   rw [integrable_fun_norm_addHaar volume (f := fun r : ℝ ↦ F (r • radialUnitDirection hd)),
     finrank_euclideanSpace_fin]
@@ -261,7 +261,7 @@ absolutely. -/
 theorem integrableOn_rpow_mul_profile :
     IntegrableOn (fun r : ℝ ↦ r ^ ((d / 2 : ℝ) - 1) * g (r • radialUnitDirection hd)) (Ioi 0) := by
   have hrad : IsRadial fun x : Euclidean d ↦ g x * ‖x‖ ^ (-(d / 2 : ℝ)) := fun x y hxy ↦ by
-    simp only [hg x y hxy, hxy]
+    simp only [hg hxy, hxy]
   have hint := (integrable_iff_of_radial hd hrad).1 (integrable_mul_norm_rpow_neg_half hd
     g.integrable (C := ∫ y, ‖g y‖) fun x ↦ g.norm_apply_le x)
   refine hint.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
@@ -274,7 +274,7 @@ theorem integrableOn_rpow_mul_profile :
 theorem integral_rpow_mul_profile :
     ∫ r in Ioi (0 : ℝ), r ^ ((d / 2 : ℝ) - 1) * g (r • radialUnitDirection hd) = 0 := by
   have hrad : IsRadial fun x : Euclidean d ↦ g x * ‖x‖ ^ (-(d / 2 : ℝ)) := fun x y hxy ↦ by
-    simp only [hg x y hxy, hxy]
+    simp only [hg hxy, hxy]
   have h := g.integral_mul_norm_rpow_eq_zero hd
   rw [integral_eq_sphereArea_mul_of_radial hd hrad] at h
   refine Eq.trans ?_ ((mul_eq_zero.1 h).resolve_left (sphereArea_pos hd).ne')
@@ -290,7 +290,7 @@ theorem rpow_mul_smul_eq (s : ℝ) (hs : 0 < s) :
     s ^ ((d / 2 : ℝ) - 1) * g (s • x) = (‖x‖ ^ ((d / 2 : ℝ) - 1))⁻¹ *
       ((‖x‖ * s) ^ ((d / 2 : ℝ) - 1) * g ((‖x‖ * s) • radialUnitDirection hd)) := by
   have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
-  rw [hg (s • x) ((‖x‖ * s) • radialUnitDirection hd) (by
+  rw [hg (show ‖s • x‖ = ‖(‖x‖ * s) • radialUnitDirection hd‖ by
     simp [norm_smul, norm_radialUnitDirection hd, abs_of_pos hs, mul_comm]),
     Real.mul_rpow hx'.le hs.le, ← mul_assoc, ← mul_assoc,
     inv_mul_cancel₀ (Real.rpow_pos_of_pos hx' _).ne', one_mul]

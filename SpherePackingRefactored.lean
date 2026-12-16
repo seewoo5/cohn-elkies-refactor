@@ -1641,20 +1641,14 @@ end CohnElkiesForMathlib_Analysis_SpecialFunctions_ImproperIntegrals
 section CohnElkiesForMathlib_Analysis_Complex_Trigonometric
 
 /-!
-# Trigonometric and hyperbolic trigonometric functions
+# The hyperbolic cotangent on the positive half-line
 
-This file defines the hyperbolic cotangent `coth x = cosh x / sinh x`, the reciprocal of
-`Real.tanh` (with the junk value `coth 0 = 0`), and proves its elementary properties on
-`(0, ∞)` together with the integrability of the weights built from `log ∘ coth`.
-
-## Main definitions
-
-* `Real.coth`: the hyperbolic cotangent, `coth x = cosh x / sinh x`.
+This file complements Mathlib's `Real.coth` with its derivative and monotonicity on `(0, ∞)`,
+bounds for `log ∘ coth` there, and the integrability of the weights built from `log ∘ coth`.
 
 ## Main results
 
-* `Real.coth_pos`, `Real.log_coth_nonneg`: `coth` is positive and `log ∘ coth` is nonnegative
-  on `(0, ∞)`.
+* `Real.log_coth_nonneg`: `log ∘ coth` is nonnegative on `(0, ∞)`.
 * `Real.hasDerivAt_coth`, `Real.antitoneOn_coth`, `Real.antitoneOn_log_coth`: `coth` is
   differentiable with derivative `-(sinh x)⁻¹ ^ 2`, and both `coth` and `log ∘ coth` are
   antitone on `(0, ∞)`.
@@ -1675,34 +1669,14 @@ open Filter MeasureTheory Set
 
 namespace Real
 
-/-- The hyperbolic cotangent `coth x = cosh x / sinh x`. -/
-@[pp_nodot]
-noncomputable def coth (x : ℝ) : ℝ := cosh x / sinh x
-
-theorem coth_eq_cosh_div_sinh (x : ℝ) : coth x = cosh x / sinh x := rfl
-
-theorem coth_eq_inv_tanh (x : ℝ) : coth x = (tanh x)⁻¹ := by
-  rw [coth_eq_cosh_div_sinh, tanh_eq_sinh_div_cosh, inv_div]
-
-@[simp]
-theorem coth_zero : coth 0 = 0 := by simp [coth]
-
-/-- `coth` is positive on `(0, ∞)`. -/
-theorem coth_pos {x : ℝ} (hx : 0 < x) : 0 < coth x :=
-  div_pos (cosh_pos x) (Real.sinh_pos_iff.mpr hx)
-
-/-- `coth x ≥ 1` for `x > 0`, hence `log (coth x)` is nonnegative there. -/
-theorem log_coth_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ log (coth x) := by
-  refine Real.log_nonneg ?_
-  have hsinh : 0 < sinh x := Real.sinh_pos_iff.mpr hx
-  unfold coth
-  rw [le_div_iff₀ hsinh, one_mul, Real.sinh_eq, Real.cosh_eq]
-  linarith [exp_pos (-x)]
+/-- `coth x > 1` for `x > 0`, hence `log (coth x)` is nonnegative there. -/
+theorem log_coth_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ log (coth x) :=
+  Real.log_nonneg (coth_gt_one hx).le
 
 /-- The derivative of `coth` at a point `x > 0` is `-(sinh x)⁻¹ ^ 2`. -/
 theorem hasDerivAt_coth {x : ℝ} (hx : 0 < x) : HasDerivAt coth (-(sinh x)⁻¹ ^ 2) x := by
   have hsinh : sinh x ≠ 0 := (Real.sinh_pos_iff.mpr hx).ne'
-  unfold coth
+  rw [funext coth_eq_cosh_div_sinh]
   convert! (Real.hasDerivAt_cosh x).div (Real.hasDerivAt_sinh x) hsinh using 1
   rw [div_eq_mul_inv]
   have hidentity := Real.cosh_sq_sub_sinh_sq x
@@ -1720,7 +1694,7 @@ theorem antitoneOn_coth : AntitoneOn coth (Ioi (0 : ℝ)) := by
 
 /-- `fun x ↦ log (coth x)` is antitone on `(0, ∞)`. -/
 theorem antitoneOn_log_coth : AntitoneOn (fun x : ℝ ↦ log (coth x)) (Ioi (0 : ℝ)) :=
-  fun _x hx _y hy hxy ↦ Real.log_le_log (coth_pos hy) (antitoneOn_coth hx hy hxy)
+  fun _x hx _y hy hxy ↦ Real.log_le_log (coth_pos_of_pos hy) (antitoneOn_coth hx hy hxy)
 
 /-- A crude bound for `log (coth (π x) / x)` on `(0, ∞)`, linear in `x` and in `log x`. -/
 theorem abs_log_coth_div_le {x : ℝ} (hx : 0 < x) :
@@ -1749,8 +1723,8 @@ theorem abs_log_coth_div_le {x : ℝ} (hx : 0 < x) :
   have hlogpi : |log (π * x)| ≤ |log π| + |log x| := by
     rw [Real.log_mul pi_ne_zero hx.ne']
     simpa [sub_neg_eq_add] using abs_sub (log π) (-(log x))
-  unfold coth
-  rw [Real.log_div (div_ne_zero hcosh.ne' hsinh.ne') hx.ne', Real.log_div hcosh.ne' hsinh.ne']
+  rw [coth_eq_cosh_div_sinh, Real.log_div (div_ne_zero hcosh.ne' hsinh.ne') hx.ne',
+    Real.log_div hcosh.ne' hsinh.ne']
   have h1 := abs_sub (log (cosh (π * x))) (log (sinh (π * x)))
   have h2 := abs_sub (log (cosh (π * x)) - log (sinh (π * x))) (log x)
   linarith
@@ -1764,9 +1738,9 @@ theorem log_coth_le_four_mul_exp_neg_two_mul {x : ℝ} (hx : 1 ≤ x) :
     have hbig : 2 ≤ exp x := by nlinarith [Real.add_one_le_exp x]
     rw [Real.sinh_eq]
     linarith [Real.exp_le_one_iff.mpr (by linarith : -x ≤ 0)]
-  calc log (coth x) ≤ coth x - 1 := Real.log_le_sub_one_of_pos (coth_pos hxpos)
+  calc log (coth x) ≤ coth x - 1 := Real.log_le_sub_one_of_pos (coth_pos_of_pos hxpos)
     _ = exp (-x) / sinh x := by
-        unfold coth
+        rw [coth_eq_cosh_div_sinh]
         field_simp [hsinh.ne']
         rw [Real.cosh_eq, Real.sinh_eq]
         ring
@@ -1797,7 +1771,7 @@ theorem log_coth_pi_mul_abs_div_two_le {y : ℝ} (hy : y ≠ 0) (hsmall : |y| �
     log (coth (π * |y| / 2)) ≤
       π + |log π| + 3 * (|log (|y|)| + |log (2 : ℝ)|) := by
   have hu : 0 < |y| / 2 := by positivity
-  have hcoth : 0 < coth (π * (|y| / 2)) := coth_pos (mul_pos pi_pos hu)
+  have hcoth : 0 < coth (π * (|y| / 2)) := coth_pos_of_pos (mul_pos pi_pos hu)
   have hloghalf : |log (|y| / 2)| ≤ |log (|y|)| + |log (2 : ℝ)| := by
     rw [Real.log_div (abs_ne_zero.mpr hy) two_ne_zero]
     exact abs_sub _ _
@@ -1825,7 +1799,7 @@ theorem integrable_log_coth_pi_mul_abs_div_two :
   refine hmajor.mono' ?_ ?_
   · have harg : Measurable fun y : ℝ ↦ π * |y| / 2 := by fun_prop
     have hcoth : Measurable fun y : ℝ ↦ coth (π * |y| / 2) := by
-      unfold coth
+      simp only [coth_eq_cosh_div_sinh]
       exact (Real.continuous_cosh.measurable.comp harg).div
         (Real.continuous_sinh.measurable.comp harg)
     exact hcoth.log.aestronglyMeasurable
@@ -1835,7 +1809,7 @@ theorem integrable_log_coth_pi_mul_abs_div_two :
         3 * (exp ((-1 : ℝ) * |y|) * |log (|y|)|)) := by positivity
     by_cases hy : y = 0
     · subst y
-      simp only [coth, abs_zero, mul_zero, zero_div, cosh_zero, sinh_zero, div_zero, log_zero,
+      simp only [coth_zero, abs_zero, mul_zero, zero_div, log_zero,
         norm_zero, hA, exp_zero, mul_one, add_zero, ge_iff_le]
       positivity
     rw [Real.norm_eq_abs, abs_of_nonneg (log_coth_nonneg (by positivity))]
@@ -1875,9 +1849,9 @@ private theorem integrableOn_exp_neg_mul_mul_log_coth_div_Ioi {a : ℝ} (ha : 0 
       |log π|)).add ((integrableOn_exp_neg_mul_mul_abs_log_div_two_Ioi ha).const_mul 2)
   have hratio : ∀ y ∈ Ioi (0 : ℝ), 0 < coth (π * y / 2) / (y / 2) := fun y hy ↦ by
     have hy' : 0 < y := hy
-    exact div_pos (coth_pos (by positivity)) (by positivity)
+    exact div_pos (coth_pos_of_pos (by positivity)) (by positivity)
   have hcont : ContinuousOn (fun y : ℝ ↦ coth (π * y / 2) / (y / 2)) (Ioi (0 : ℝ)) := by
-    unfold coth
+    simp only [coth_eq_cosh_div_sinh]
     exact ContinuousOn.div (ContinuousOn.div (by fun_prop) (by fun_prop)
       (fun y hy ↦ Real.sinh_ne_zero.mpr (by have hy' : 0 < y := hy; positivity)))
       (by fun_prop) fun y hy ↦ by have hy' : 0 < y := hy; positivity
@@ -2169,7 +2143,8 @@ functional converges. -/
 theorem tendsto_toWeakSpace_iff_forall_tendsto {l : Filter α} {u : α → E} {y : E} :
     Tendsto (fun a ↦ toWeakSpace 𝕜 E (u a)) l (𝓝 (toWeakSpace 𝕜 E y)) ↔
       ∀ f : StrongDual 𝕜 E, Tendsto (fun a ↦ f (u a)) l (𝓝 (f y)) :=
-  WeakBilin.tendsto_iff_forall_eval_tendsto _ (topDualPairing_flip_injective 𝕜 E)
+  LinearMap.IsWeak.tendsto_iff_forall_eval_tendsto (B := WeakSpace.pairing 𝕜 E)
+    (topDualPairing_flip_injective 𝕜 E)
 
 end SeparatingDual
 
@@ -2222,7 +2197,7 @@ theorem isSeqCompact_toWeakSpace_image_closedBall (x₀ : E) (r : ℝ) :
   · refine (tendsto_toWeakSpace_iff_forall_tendsto_inner_left (u := fun n ↦ x' (φ n))).mpr
       fun z ↦ ?_
     rw [toDual_symm_apply]
-    exact ((WeakDual.eval_continuous z).tendsto ℓ).comp hlim
+    exact WeakDual.tendsto_iff_forall_eval_tendsto.mp hlim z
 
 /-- Every bounded sequence in a separable Hilbert space has a weakly convergent subsequence: if
 `‖x n‖ ≤ C` for all `n`, there are a strictly increasing `φ` and `y` with `‖y‖ ≤ C` such that
@@ -2321,10 +2296,10 @@ theorem eLpNorm_indicator_le_of_ae_norm_le (hs : MeasurableSet s) (hf : AEStrong
 
 /-- A bounded measurable function vanishing outside a set of finite measure lies in every `Lᵖ`. -/
 theorem memLp_indicator_of_ae_norm_le (hs : MeasurableSet s) (hμs : μ s ≠ ∞)
-    (hf : AEStronglyMeasurable f μ) (hM : ∀ᵐ x ∂μ, ‖f x‖ ≤ M) : MemLp (s.indicator f) p μ :=
-  (eLpNorm_indicator_le_of_ae_norm_le hs hf hM).trans_lt
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg) hμs)
-      ENNReal.ofReal_lt_top)
+    (hf : AEStronglyMeasurable f μ) (hM : ∀ᵐ x ∂μ, ‖f x‖ ≤ M) : MemLp (s.indicator f) p μ := by
+  have : IsFiniteMeasure (μ.restrict s) := ⟨by simpa using hμs.lt_top⟩
+  exact (memLp_indicator_iff_restrict hs.nullMeasurableSet).2
+    (.of_bound hf.restrict M (ae_restrict_of_ae hM))
 
 end MeasureTheory
 
@@ -2579,8 +2554,8 @@ theorem fourier_comp_linearEquiv (A : W ≃ₗ[ℝ] V) (f : V → E) (w : W) :
       ENNReal.ofReal (A : W →ₗ[ℝ] V).normDet⁻¹ • volume := by
     ext s _
     have h := (A : W →ₗ[ℝ] V).euclideanHausdorffMeasure_image_eq_normDet_mul_volume (A ⁻¹' s)
-    rw [A.finrank_eq, InnerProductSpace.euclideanHausdorffMeasure_eq_volume, LinearEquiv.coe_coe,
-      Set.image_preimage_eq s A.surjective] at h
+    rw [A.finrank_eq, InnerProductSpace.euclideanHausdorffMeasure_eq_volume,
+      LinearEquiv.coe_toLinearMap, Set.image_preimage_eq s A.surjective] at h
     rw [hemb.map_apply, smul_apply, smul_eq_mul, h, ← mul_assoc,
       ENNReal.ofReal_inv_of_pos hpos,
       ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hpos).ne' ENNReal.ofReal_ne_top, one_mul]
@@ -2885,8 +2860,8 @@ theorem integral_pi_eq_integral_cell (g : UnitAddTorus (Fin d) → ℂ) :
 lemma mFourier_torusMk_eq (n : Fin d → ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     UnitAddTorus.mFourier n (torusMk x) =
       Complex.exp (2 * π * I * ∑ i : Fin d, (n i : ℝ) * x i) := by
-  simpa [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusMk, fourier_coe_apply, Finset.mul_sum,
-    mul_assoc, mul_left_comm, mul_comm] using
+  simpa [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusMk, AddCircle.fourier_coe_apply,
+    Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using
     (Complex.exp_sum (s := (Finset.univ : Finset (Fin d)))
       (f := fun i : Fin d ↦ 2 * π * I * ((n i : ℝ) * x i))).symm
 
@@ -3004,8 +2979,8 @@ def periodization : C(EuclideanSpace ℝ (Fin d), ℂ) :=
 
 lemma periodization_apply (x : EuclideanSpace ℝ (Fin d)) :
     periodization f x = ∑' ℓ : referenceIntegerLattice d, f (x + (ℓ : EuclideanSpace ℝ (Fin d))) :=
-  (ContinuousMap.tsum_apply (ContinuousMap.summable_of_locally_summable_norm
-    (summable_norm_restrict_translate (referenceIntegerLattice d) f)) x).symm
+  tsum_apply (ContinuousMap.summable_of_locally_summable_norm
+    (summable_norm_restrict_translate (referenceIntegerLattice d) f)) x
 
 @[simp] lemma periodization_add_lattice (x : EuclideanSpace ℝ (Fin d))
     (ℓ₀ : referenceIntegerLattice d) : periodization f (x + ℓ₀) = periodization f x := by
@@ -3394,11 +3369,6 @@ open scoped Topology
 
 noncomputable section
 
-/-- The Laplace kernel `x ↦ e^{-ax}` is integrable on `(0, ∞)` for `a > 0`. -/
-theorem integrableOn_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun x : ℝ ↦ exp (-a * x)) (Ioi 0) :=
-  integrableOn_exp_mul_Ioi (by linarith : -a < 0) 0
-
 /-- `∫₀^∞ e^{-ax} dx = a⁻¹` for `a > 0`. -/
 theorem integral_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) : (∫ x : ℝ in Ioi 0, exp (-a * x)) = a⁻¹ := by
   simpa using integral_exp_mul_Ioi (by linarith : -a < 0) 0
@@ -3452,7 +3422,7 @@ theorem integrable_exp_neg_mul_prod {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     linarith [hs.1]
   refine (integrable_prod_iff (by fun_prop)).2 ⟨?_, ?_⟩
   · filter_upwards [ae_restrict_mem measurableSet_uIoc] with s hs
-    exact integrableOn_exp_neg_mul_Ioi (hpos s hs)
+    exact exp_neg_integrableOn_Ioi 0 (hpos s hs)
   · have hinv : Integrable (fun s : ℝ ↦ s⁻¹) (volume.restrict (uIoc a b)) :=
       intervalIntegrable_iff.mp (continuousOn_id.inv₀ fun s hs ↦ by
         rw [uIcc_of_le hab] at hs
@@ -3684,7 +3654,7 @@ theorem integrable_cexpKernel_add_ofReal_prod {z : ℂ} (hz : 0 < z.re) :
     calc (∫ x : ℝ in Ioi 0, ‖cexpKernel (z + (s : ℂ)) 1 x‖)
         ≤ ∫ x : ℝ in Ioi 0, (‖(1 : ℂ) - z‖ + 1) * exp (-min z.re 1 * x) := by
           refine integral_mono_ae (integrableOn_cexpKernel (Complex.add_ofReal_re_pos hz hs.1.le)
-            (by norm_num : 0 < (1 : ℂ).re)).norm ((integrableOn_exp_neg_mul_Ioi hm).const_mul _) ?_
+            (by norm_num : 0 < (1 : ℂ).re)).norm ((exp_neg_integrableOn_Ioi 0 hm).const_mul _) ?_
           filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
           exact norm_cexpKernel_add_ofReal_le z ⟨hs.1.le, hs.2⟩ hx
       _ = (‖(1 : ℂ) - z‖ + 1) * (min z.re 1)⁻¹ := by
@@ -3871,7 +3841,7 @@ theorem laplaceKernel_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ laplaceKernel x :=
 
 theorem integrableOn_laplaceKernel : IntegrableOn laplaceKernel (Ioi 0) := by
   have hbound : IntegrableOn (fun x : ℝ ↦ exp (-x)) (Ioi 0) := by
-    simpa using integrableOn_exp_neg_mul_Ioi (a := (1 : ℝ)) zero_lt_one
+    simpa using exp_neg_integrableOn_Ioi 0 (zero_lt_one (α := ℝ))
   refine hbound.mono' ?_ ?_
   · unfold laplaceKernel
     exact (by fun_prop : Measurable fun x : ℝ ↦
@@ -4167,11 +4137,11 @@ theorem Complex.log_norm_Gamma_I_mul_sub_log_norm_Gamma_one_half_add_I_mul {x : 
   have hcoth : Real.coth (π * |x|) / |x| = Real.cosh (π * x) / (x * Real.sinh (π * x)) := by
     rcases lt_or_gt_of_ne hx with hneg | hpos
     · rw [abs_of_neg hneg, show π * -x = -(π * x) by ring]
-      unfold Real.coth
+      rw [Real.coth_eq_cosh_div_sinh]
       rw [Real.cosh_neg, Real.sinh_neg]
       field_simp
     · rw [abs_of_pos hpos]
-      unfold Real.coth
+      rw [Real.coth_eq_cosh_div_sinh]
       field_simp
   rw [hcoth, Real.log_div hcosh hden]
   linarith
@@ -4455,7 +4425,7 @@ theorem sum_exp_neg_add_mul {t : ℝ} (ht : 0 < t) (m : ℝ) (n : ℕ) :
       exp (-m * t) * (1 - exp (-t) ^ (n + 1)) / (1 - exp (-t)) := by
   have hq1 : exp (-t) ≠ 1 := (exp_lt_one_iff.mpr (by linarith)).ne
   have hterm (k : ℕ) : exp (-(m + k) * t) = exp (-m * t) * exp (-t) ^ k := by
-    rw [← exp_nat_mul, ← exp_add]
+    rw [← exp_natCast_mul, ← exp_add]
     ring_nf
   simp_rw [hterm]
   rw [← Finset.mul_sum, geom_sum_eq hq1, mul_div_assoc, ← neg_div_neg_eq, neg_sub, neg_sub]
@@ -4465,7 +4435,7 @@ theorem digammaApproximant_eq {t : ℝ} (ht : 0 < t) (m : ℝ) (n : ℕ) :
     digammaApproximant m n t = digammaKernel m t - exp (-n * t) * digammaRemainder m t := by
   have hq1 : 1 - exp (-t) ≠ 0 := (sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))).ne'
   have hn : exp (-(n : ℝ) * t) = exp (-t) ^ n := by
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     ring_nf
   have hE : exp (-(m + 1) * t) = exp (-m * t) * exp (-t) := by
     rw [← exp_add]
@@ -4478,7 +4448,7 @@ theorem digammaApproximant_eq {t : ℝ} (ht : 0 < t) (m : ℝ) (n : ℕ) :
 theorem integrableOn_digammaApproximant {m : ℝ} (hm : 0 < m) {n : ℕ} (hn : 1 ≤ n) :
     IntegrableOn (digammaApproximant m n) (Ioi 0) :=
   (Frullani.integrableOn_expKernel one_pos (by exact_mod_cast hn)).sub
-    (integrable_finsetSum _ fun k _ ↦ integrableOn_exp_neg_mul_Ioi (by positivity))
+    (integrable_finsetSum _ fun k _ ↦ exp_neg_integrableOn_Ioi 0 (by positivity))
 
 /-- `∫₀^∞ ((e^{-t} - e^{-nt}) / t - ∑_{k ≤ n} e^{-(m+k)t}) dt = log n - ∑_{k ≤ n} (m + k)⁻¹`, by
 the Frullani formula and the Laplace integrals. -/
@@ -4488,9 +4458,9 @@ theorem integral_digammaApproximant {m : ℝ} (hm : 0 < m) {n : ℕ} (hn : 1 ≤
   have hk (k : ℕ) : (0 : ℝ) < m + k := by positivity
   unfold digammaApproximant
   rw [integral_sub (Frullani.integrableOn_expKernel one_pos (by exact_mod_cast hn))
-      (integrable_finsetSum _ fun k _ ↦ integrableOn_exp_neg_mul_Ioi (hk k)),
+      (integrable_finsetSum _ fun k _ ↦ exp_neg_integrableOn_Ioi 0 (hk k)),
     Frullani.integral_expKernel one_pos (by exact_mod_cast hn), div_one,
-    integral_finsetSum _ fun k _ ↦ integrableOn_exp_neg_mul_Ioi (hk k)]
+    integral_finsetSum _ fun k _ ↦ exp_neg_integrableOn_Ioi 0 (hk k)]
   congr 1
   exact Finset.sum_congr rfl fun k _ ↦ integral_exp_neg_mul_Ioi (hk k)
 
@@ -4502,7 +4472,7 @@ theorem norm_exp_neg_mul_mul_digammaRemainder_le {m t : ℝ} (hm : 0 ≤ m) (ht 
 
 theorem integrableOn_exp_neg_mul_mul_digammaRemainder {m a : ℝ} (hm : 0 ≤ m) (ha : 0 < a) :
     IntegrableOn (fun t ↦ exp (-a * t) * digammaRemainder m t) (Ioi 0) := by
-  refine ((integrableOn_exp_neg_mul_Ioi ha).const_mul (m + 1)).mono' ?_ ?_
+  refine ((exp_neg_integrableOn_Ioi 0 ha).const_mul (m + 1)).mono' ?_ ?_
   · exact (by unfold digammaRemainder; fun_prop :
       Measurable fun t : ℝ ↦ exp (-a * t) * digammaRemainder m t).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -4512,7 +4482,7 @@ theorem integrableOn_exp_neg_mul_mul_digammaRemainder {m a : ℝ} (hm : 0 ≤ m)
 theorem norm_integral_exp_neg_mul_mul_digammaRemainder_le {m a : ℝ} (hm : 0 ≤ m) (ha : 0 < a) :
     ‖∫ t in Ioi (0 : ℝ), exp (-a * t) * digammaRemainder m t‖ ≤ (m + 1) * a⁻¹ := by
   rw [← integral_exp_neg_mul_Ioi ha, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le ((integrableOn_exp_neg_mul_Ioi ha).const_mul (m + 1)) ?_
+  refine norm_integral_le_of_norm_le ((exp_neg_integrableOn_Ioi 0 ha).const_mul (m + 1)) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact norm_exp_neg_mul_mul_digammaRemainder_le hm ht a
 
@@ -4654,25 +4624,16 @@ section CohnElkiesForMathlib_Topology_Algebra_InfiniteSum_ENat
 /-!
 # Sums of `ℕ∞`-valued functions
 
-Every family `f : α → ℕ∞` is summable, with `∑' a, f a = ⨆ s : Finset α, ∑ a ∈ s, f a`; sums of
-constants, reindexing along injective, surjective and bijective maps, sums over sigma types and
-over pairwise disjoint unions, and `(⋃ i, s i).encard = ∑' i, (s i).encard` for pairwise disjoint
-families of sets.
+Sums of constants, and `(⋃ i, s i).encard = ∑' i, (s i).encard` for pairwise disjoint families of
+sets. Summability, reindexing and sums over disjoint unions are the general lemmas of
+`Mathlib.Topology.Algebra.InfiniteSum.Order` (`CompleteLattice.summable`, `tsum_eq_iSup_sum`,
+`tsum_comp_eq_tsum_of_bijective`, `tsum_iUnion_eq_tsum`).
 -/
 
 
 namespace ENat
 
-open Function Set
-
-variable {α β : Type*} {f : α → ℕ∞}
-
-protected theorem hasSum : HasSum f (⨆ s : Finset α, ∑ a ∈ s, f a) :=
-  tendsto_atTop_iSup fun _ _ ↦ Finset.sum_le_sum_of_subset
-
-@[simp] protected theorem summable : Summable f := ENat.hasSum.summable
-
-protected theorem tsum_eq_iSup : ∑' a, f a = ⨆ s : Finset α, ∑ a ∈ s, f a := ENat.hasSum.tsum_eq
+variable {α : Type*}
 
 theorem tsum_const (c : ℕ∞) : ∑' _ : α, c = ENat.card α * c := by
   rcases finite_or_infinite α with h | h
@@ -4680,7 +4641,7 @@ theorem tsum_const (c : ℕ∞) : ∑' _ : α, c = ENat.card α * c := by
     simp [tsum_fintype, ENat.card_eq_coe_fintype_card, nsmul_eq_mul]
   rcases eq_or_ne c 0 with rfl | hc
   · simp
-  rw [ENat.card_eq_top_of_infinite, ENat.top_mul hc, ENat.tsum_eq_iSup]
+  rw [ENat.card_eq_top_of_infinite, ENat.top_mul hc, tsum_eq_iSup_sum]
   refine iSup_eq_top.2 fun b hb ↦ ?_
   obtain ⟨s, hs⟩ := Finset.exists_card_eq (α := α) (b.toNat + 1)
   have h₁ : b < (s.card : ℕ∞) := by
@@ -4701,39 +4662,13 @@ theorem tsum_one : ∑' _ : α, 1 = ENat.card α := by
 theorem tsum_subtype_one (s : Set α) : ∑' _ : s, 1 = s.encard := by
   rw [ENat.tsum_one, Set.encard]
 
-protected theorem tsum_comp_le_of_injective {φ : α → β} (hφ : Injective φ) (g : β → ℕ∞) :
-    ∑' x, g (φ x) ≤ ∑' y, g y :=
-  (ENat.summable (f := fun x ↦ g (φ x))).tsum_le_tsum_of_inj φ hφ (fun _ _ ↦ bot_le)
-    (fun _ ↦ le_rfl) (ENat.summable (f := g))
-
-protected theorem tsum_le_tsum_comp_of_surjective {φ : α → β} (hφ : Surjective φ) (g : β → ℕ∞) :
-    ∑' y, g y ≤ ∑' x, g (φ x) :=
-  calc ∑' y, g y = ∑' y, g (φ (surjInv hφ y)) := by simp [surjInv_eq hφ]
-    _ ≤ ∑' x, g (φ x) := ENat.tsum_comp_le_of_injective (injective_surjInv hφ) fun x ↦ g (φ x)
-
-protected theorem tsum_comp_of_bijective {φ : α → β} (hφ : φ.Bijective) (g : β → ℕ∞) :
-    ∑' x, g (φ x) = ∑' y, g y :=
-  (ENat.tsum_comp_le_of_injective hφ.injective g).antisymm
-    (ENat.tsum_le_tsum_comp_of_surjective hφ.surjective g)
-
-protected theorem tsum_sigma {β : α → Type*} (f : (Σ a, β a) → ℕ∞) :
-    ∑' p : Σ a, β a, f p = ∑' (a) (b), f ⟨a, b⟩ :=
-  Summable.tsum_sigma' (fun _ ↦ ENat.summable) ENat.summable
-
-/-- A sum over a pairwise disjoint union is the sum of the sums over the pieces. -/
-theorem tsum_iUnion_of_pairwise_disjoint {ι : Type*} (f : α → ℕ∞) (t : ι → Set α)
-    (ht : Pairwise (Disjoint on t)) : ∑' x : ⋃ i, t i, f x = ∑' i, ∑' x : t i, f x :=
-  calc ∑' x : ⋃ i, t i, f x = ∑' x : Σ i, t i, f x.2 := (ENat.tsum_comp_of_bijective
-      (sigmaToiUnion_bijective t fun _ _ hij ↦ ht hij) _).symm
-    _ = _ := ENat.tsum_sigma _
-
 end ENat
 
 /-- `(⋃ i, s i).encard = ∑' i, (s i).encard` for pairwise disjoint sets `s i`. -/
 theorem Set.encard_disjoint_union_eq_tsum {ι α : Type*} {s : ι → Set α}
     (hs : Set.PairwiseDisjoint Set.univ s) : (⋃ i, s i).encard = ∑' i, (s i).encard := by
   simpa [ENat.tsum_subtype_one] using
-    ENat.tsum_iUnion_of_pairwise_disjoint (f := fun _ : α ↦ (1 : ℕ∞)) (t := s)
+    tsum_iUnion_eq_tsum (f := fun _ : α ↦ (1 : ℕ∞)) (t := s)
       (by simpa [Set.PairwiseDisjoint, Set.pairwise_univ] using hs)
 
 end CohnElkiesForMathlib_Topology_Algebra_InfiniteSum_ENat
@@ -4916,9 +4851,9 @@ open scoped FourierTransform SchwartzMap Topology
 /-- A complex-valued function on `ℝ^d` is real valued if its imaginary part vanishes. -/
 def IsRealValued {d : ℕ} (f : Euclidean d → ℂ) : Prop := ∀ x : Euclidean d, (f x).im = 0
 
-/-- A function on `ℝ^d` is radial if it only depends on the norm of its argument. -/
-def IsRadial {d : ℕ} {E : Type*} (f : Euclidean d → E) : Prop :=
-  ∀ x y : Euclidean d, ‖x‖ = ‖y‖ → f x = f y
+-- A function on `ℝ^d` is radial if it only depends on the norm of its argument: this is
+-- Mathlib's `Function.IsRadial`, available as `IsRadial` throughout the namespace `CohnElkies`.
+export Function (IsRadial)
 
 /-- The admissible class `𝒜_d` of the report, equation (2): real Schwartz functions `f` with
 `𝓕 f ≥ 0`, `𝓕 f (0) > 0` and `f ≤ 0` outside the unit ball, no radiality assumed. This is the
@@ -5027,7 +4962,7 @@ theorem fourier_antiFourierPart {d : ℕ} (f : TestFunction d) (hf : IsRadial f)
   have h : (𝓕 (𝓕 f) : TestFunction d) = f := by
     ext x
     rw [fourier_sq_apply]
-    exact hf _ _ (norm_neg x)
+    exact hf (norm_neg x)
   simp [antiFourierPart, sub_eq_add_neg, h]
 
 theorem antiFourierPart_zero {d : ℕ} (f : TestFunction d)
@@ -5123,9 +5058,9 @@ theorem IsRealValued.dilate {d : ℕ} {f : TestFunction d} (hf : IsRealValued f)
     (ha : 0 < a) : IsRealValued (dilate f a ha) :=
   fun x ↦ hf (a • x)
 
-theorem IsRadial.dilate {d : ℕ} {f : TestFunction d} (hf : IsRadial f) (a : ℝ) (ha : 0 < a) :
-    IsRadial (dilate f a ha) :=
-  fun x y hxy ↦ hf _ _ (by simp [norm_smul, hxy])
+theorem _root_.Function.IsRadial.dilate {d : ℕ} {f : TestFunction d} (hf : IsRadial f) (a : ℝ)
+    (ha : 0 < a) : IsRadial (dilate f a ha) :=
+  fun x y hxy ↦ hf (by simp [norm_smul, hxy])
 
 /-- `𝓕 (f (a ·)) (ξ) = a^{-d} 𝓕 f (ξ / a)` (report (29)). -/
 theorem fourier_dilate_apply {d : ℕ} (f : TestFunction d) (a : ℝ) (ha : 0 < a) (ξ : Euclidean d) :
@@ -5144,11 +5079,11 @@ theorem fourier_dilate_zero {d : ℕ} (f : TestFunction d) (a : ℝ) (ha : 0 < a
 /-! ### Fourier transforms of radial and real test functions -/
 
 /-- The Fourier transform of a radial test function is radial. -/
-theorem IsRadial.fourier {d : ℕ} {f : TestFunction d} (hf : IsRadial f) :
+theorem _root_.Function.IsRadial.fourier {d : ℕ} {f : TestFunction d} (hf : IsRadial f) :
     IsRadial (𝓕 f : TestFunction d) := by
   intro x y hxy
   set A : Euclidean d ≃ₗᵢ[ℝ] Euclidean d := Submodule.reflection (ℝ ∙ (x - y))ᗮ with hAdef
-  have hcomp : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf (A z) z (A.norm_map z)
+  have hcomp : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf (A.norm_map z)
   change (𝓕 (f : Euclidean d → ℂ)) x = (𝓕 (f : Euclidean d → ℂ)) y
   calc (𝓕 (f : Euclidean d → ℂ)) x = (𝓕 ((f : Euclidean d → ℂ) ∘ A)) x := by rw [hcomp]
     _ = (𝓕 (f : Euclidean d → ℂ)) (A x) := Real.fourier_comp_linearIsometry A _ x
@@ -5166,10 +5101,10 @@ theorem IsRealValued.fourier_of_radial {d : ℕ} {f : TestFunction d}
     simp [smul_eq_mul, map_mul, ← Complex.exp_conj, Complex.conj_eq_iff_im.mpr (hf x),
       Complex.conj_ofNat]
   rw [hconj]
-  exact hrad.fourier (-ξ) ξ (by simp)
+  exact hrad.fourier (by simp)
 
-theorem IsRadial.neg_apply {d : ℕ} {f : TestFunction d} (hf : IsRadial f) (x : Euclidean d) :
-    f (-x) = f x := hf (-x) x (norm_neg x)
+theorem _root_.Function.IsRadial.neg_apply {d : ℕ} {f : TestFunction d} (hf : IsRadial f)
+    (x : Euclidean d) : f (-x) = f x := hf (norm_neg x)
 
 theorem IsRealValued.fourier_conj {d : ℕ} {f : TestFunction d} (hf : IsRealValued f)
     (x : Euclidean d) :
@@ -5487,9 +5422,9 @@ theorem autocorrelation_real (d : ℕ) : IsRealValued (autocorrelation d) := by
 theorem autocorrelation_radial (d : ℕ) : IsRadial (autocorrelation d) := by
   have hfourier : IsRadial (𝓕 (autocorrelation d) : TestFunction d) := fun x y hxy ↦ by
     rw [fourier_autocorrelation_apply, fourier_autocorrelation_apply,
-      (bump_radial d).fourier x y hxy]
+      (bump_radial d).fourier hxy]
   intro x y hxy
-  simpa [fourier_sq_apply] using hfourier.fourier (-x) (-y) (by simpa using hxy)
+  simpa [fourier_sq_apply] using hfourier.fourier (show ‖-x‖ = ‖-y‖ by simpa using hxy)
 
 /-- The autocorrelation of the flat bump is a radial admissible function. -/
 def autocorrelationAdmissible (d : ℕ) : RadialAdmissible d where
@@ -5564,21 +5499,6 @@ open Matrix MeasureTheory Set
 /-- The orthogonal group `O(d)`, as a subgroup of `d × d` real matrices. -/
 abbrev OrthogonalGroup (d : ℕ) := Matrix.orthogonalGroup (Fin d) ℝ
 
-theorem orthogonal_isCompact (d : ℕ) : IsCompact (Matrix.orthogonalGroup (Fin d) ℝ :
-      Set (Matrix (Fin d) (Fin d) ℝ)) := by
-  refine ((isCompact_Icc (a := (-1 : ℝ)) (b := (1 : ℝ))).matrix).of_isClosed_subset
-    isClosed_unitary fun A hA ↦ ?_
-  change ∀ i j, A i j ∈ Set.Icc (-1 : ℝ) 1
-  intro i j
-  have hsum : (∑ k : Fin d, A i k * A i k) = (1 : ℝ) := by
-    simpa [Matrix.mul_apply] using congrArg (fun B : Matrix (Fin d) (Fin d) ℝ ↦ B i i)
-      ((Matrix.mem_orthogonalGroup_iff (Fin d) ℝ).mp hA)
-  refine abs_le.mp (abs_le_one_iff_mul_self_le_one.2 ?_)
-  exact (Finset.single_le_sum (fun k _ ↦ mul_self_nonneg (A i k)) (Finset.mem_univ j)).trans_eq hsum
-
-instance orthogonalGroupCompactSpace (d : ℕ) : CompactSpace (OrthogonalGroup d) :=
-  isCompact_iff_compactSpace.mp (orthogonal_isCompact d)
-
 instance orthogonalGroupMeasurableSpace (d : ℕ) : MeasurableSpace (OrthogonalGroup d) :=
   borel (OrthogonalGroup d)
 
@@ -5622,14 +5542,14 @@ theorem continuous_orthogonalAction {d : ℕ} (x : Euclidean d) :
   change Continuous fun U : OrthogonalGroup d ↦
     WithLp.toLp 2 ((U : Matrix (Fin d) (Fin d) ℝ) *ᵥ WithLp.ofLp x)
   exact (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous.comp
-    (continuous_subtype_val.matrix_mulVec continuous_const)
+    (continuous_subtypeVal.matrix_mulVec continuous_const)
 
 theorem orthogonalAction_joint_continuous (d : ℕ) :
     Continuous fun p : OrthogonalGroup d × Euclidean d ↦ orthogonalAction p.1 p.2 := by
   change Continuous fun p : OrthogonalGroup d × Euclidean d ↦
     WithLp.toLp 2 ((p.1 : Matrix (Fin d) (Fin d) ℝ) *ᵥ WithLp.ofLp p.2)
   exact (PiLp.continuous_toLp 2 fun _ : Fin d ↦ ℝ).comp
-    ((continuous_subtype_val.comp continuous_fst).matrix_mulVec
+    ((continuous_subtypeVal.comp continuous_fst).matrix_mulVec
       ((PiLp.continuous_ofLp 2 fun _ : Fin d ↦ ℝ).comp continuous_snd))
 
 /-- The element of `O(d)` represented by a linear isometry of `ℝ^d`. -/
@@ -5967,7 +5887,7 @@ theorem continuous_orthogonalLinearIsometry_toCLM (d : ℕ) :
   change Continuous fun U : OrthogonalGroup d ↦
     Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) (U : Matrix (Fin d) (Fin d) ℝ)
   exact (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ)).toAlgEquiv.toLinearEquiv.toLinearMap
-    |>.continuous_of_finiteDimensional |>.comp continuous_subtype_val
+    |>.continuous_of_finiteDimensional |>.comp continuous_subtypeVal
 
 theorem continuous_iteratedFDeriv_compIsometry {d : ℕ} (f : TestFunction d) (n : ℕ)
     (x : Euclidean d) :
@@ -6180,7 +6100,7 @@ def Admissible.radialize {d : ℕ} (f : Admissible d) : RadialAdmissible d :=
     exact rotationalAverage_im_eq_zero f.real x
   have hradial : IsRadial (rotationalAverageSchwartz f.function) := fun x y hxy ↦ by
     simp only [rotationalAverageSchwartz_apply]
-    exact rotationalAverage_eq_of_norm_eq _ _ _ hxy
+    exact rotationalAverage_eq_of_norm_eq _ hxy
   { function := rotationalAverageSchwartz f.function
     real := hreal
     radial := hradial
@@ -6417,11 +6337,11 @@ def radialProfile {d : ℕ} (hd : 0 < d) (f : TestFunction d) (r : ℝ) : ℂ :=
 
 theorem radialProfile_norm {d : ℕ} (hd : 0 < d) (f : TestFunction d) (hf : IsRadial f)
     (x : Euclidean d) : radialProfile hd f ‖x‖ = f x :=
-  hf _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+  hf (by simp [norm_smul, norm_radialUnitDirection hd])
 
 theorem radialProfile_neg {d : ℕ} (hd : 0 < d) (f : TestFunction d) (hf : IsRadial f) (r : ℝ) :
     radialProfile hd f (-r) = radialProfile hd f r :=
-  hf _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+  hf (by simp [norm_smul, norm_radialUnitDirection hd])
 
 theorem radialProfile_continuous {d : ℕ} (hd : 0 < d) (f : TestFunction d) :
     Continuous (radialProfile hd f) :=
@@ -6794,7 +6714,7 @@ theorem m_ℓ_denominator_ne_zero {ℓ : ℝ} (hℓ : 0 < ℓ) (t : ℝ) :
 theorem gaussianMellin_fourier_radial {d : ℕ} {f : TestFunction d} (hf : IsRadial f) :
     IsRadial (𝓕 f : TestFunction d) := fun x y hxy ↦ by
   let A : Euclidean d ≃ₗᵢ[ℝ] Euclidean d := Submodule.reflection (ℝ ∙ (x - y))ᗮ
-  have hA : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf _ _ (A.norm_map z)
+  have hA : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf (A.norm_map z)
   have hAx : A x = y := Submodule.reflection_sub hxy
   rw [SchwartzMap.fourier_coe, ← hAx, ← Real.fourier_comp_linearIsometry, hA]
 
@@ -6938,8 +6858,7 @@ theorem mellin_gaussianPairing_fourier {d : ℕ} (f : TestFunction d) (b : ℂ) 
       exact pi_pos.ne
     simp only [smul_eq_mul]
     rw [gaussianPairing_fourier f ha, div_eq_mul_inv (π : ℂ), div_eq_mul_inv (π ^ 2),
-      ← Complex.ofReal_inv,
-      Complex.mul_cpow_ofReal_nonneg pi_pos.le (inv_nonneg.2 ha.le), Complex.ofReal_inv,
+      ← Complex.ofReal_inv, Complex.ofReal_mul_cpow pi_pos.le, Complex.ofReal_inv,
       Complex.inv_cpow _ _ harg, ← Complex.cpow_neg, mul_assoc]
   rw [h, mellin_const_smul, mellin_cpow_smul,
     mellin_comp_inv (fun a : ℝ ↦ gaussianPairing f (π ^ 2 * a)),
@@ -7591,7 +7510,7 @@ theorem logProfile_weighted_eq {d : ℕ} (hd : 0 < d) (f : TestFunction d) (hrea
     Complex.ext rfl (by simpa using radialProfile_real hd f hreal (R * exp v))
   have hexp := congrArg (fun x : ℝ ↦ (x : ℂ))
     (show exp (-a * v) * (R * exp v) ^ d = R ^ d * exp (((d : ℝ) - a) * v) by
-      rw [mul_pow, ← Real.exp_nat_mul, mul_left_comm, ← Real.exp_add]
+      rw [mul_pow, ← Real.exp_natCast_mul, mul_left_comm, ← Real.exp_add]
       congr 2
       ring)
   unfold φ_g
@@ -8742,7 +8661,7 @@ theorem h_ℓ_halfInteger_log_tail (k : ℕ) {R y : ℝ} (hR : 0 < R) (hy : y �
     congr 1
     field_simp [abs_ne_zero.mpr hy]
   rw [h_ℓ_halfInteger k R hy,
-    Real.log_div (coth_pos (by positivity)).ne' hyhalf.ne', ← hlogratio]
+    Real.log_div (coth_pos_of_pos (by positivity)).ne' hyhalf.ne', ← hlogratio]
   linarith
 
 theorem h_ℓ_dimension_log_tail {d : ℕ} (_hd : 0 < d) {R y : ℝ} (hR : 0 < R)
@@ -8907,7 +8826,7 @@ theorem exists_lowerGammaScaledPositivePart_uniform_bound {c : ℝ} (hc : 0 < c)
     refine ⟨_, _, ?_, fun d hd ↦ lowerGammaScaledPositivePart_integral_le hd hc⟩
     refine integral_nonneg fun Y ↦ ?_
     rcases eq_or_ne Y 0 with rfl | hY
-    · simp [Real.coth]
+    · simp
     · exact log_coth_nonneg (by positivity)
   refine ⟨max (max 1 (8 * π * c ^ 2)) (J + 1 / 2 * K), lt_of_lt_of_le zero_lt_one
     ((le_max_left 1 _).trans (le_max_left _ _)), fun d hd ↦ ⟨fun Y hY ↦ ?_, ?_⟩⟩
@@ -8951,8 +8870,8 @@ theorem h_ℓ_halfInteger_antitoneOn (k : ℕ) (R : ℝ) :
   have hratio : coth (π * y / 2) / (y / 2) ≤ coth (π * x / 2) / (x / 2) :=
     (div_le_div_of_nonneg_right (antitoneOn_coth (by positivity : (0 : ℝ) < π * x / 2)
       (by positivity : (0 : ℝ) < π * y / 2) (by gcongr)) (half_pos hy').le).trans
-      (div_le_div_of_nonneg_left (coth_pos (by positivity)).le (half_pos hx') (by linarith))
-  have hcoth := Real.log_le_log (div_pos (coth_pos (by positivity)) (half_pos hy')) hratio
+      (div_le_div_of_nonneg_left (coth_pos_of_pos (by positivity)).le (half_pos hx') (by linarith))
+  have hcoth := Real.log_le_log (div_pos (coth_pos_of_pos (by positivity)) (half_pos hy')) hratio
   rw [h_ℓ_halfInteger k R hy'.ne', h_ℓ_halfInteger k R hx'.ne',
     abs_of_pos hx', abs_of_pos hy']
   linarith [Finset.sum_le_sum fun j (_ : j ∈ Finset.range k) ↦
@@ -10544,7 +10463,7 @@ theorem wallisPhaseTail_integrable : IntegrableOn (fun t : ℝ ↦ 1 / t ^ 2 + e
     rw [Real.rpow_neg (zero_lt_one.trans (mem_Ioi.mp ht)).le, Real.rpow_ofNat]
     simp [one_div]
   refine hpow.add ?_
-  simpa using (integrableOn_exp_neg_mul_Ioi (a := (1 : ℝ)) zero_lt_one).mono_set
+  simpa using (exp_neg_integrableOn_Ioi 0 (zero_lt_one (α := ℝ))).mono_set
     (Ioi_subset_Ioi zero_le_one)
 
 theorem poissonLogistic_wallisPhase_integrable :
@@ -11306,7 +11225,7 @@ theorem h_ℓ_halfInteger_scaled (k : ℕ) {ℓ R T : ℝ} (hℓeq : ℓ = (k : 
         1 / 2 * log (coth (π * ℓ * |T| / 2)) - 1 / 2 * log (|T| / 2) := by
   have hℓ : 0 < ℓ := by rw [hℓeq]; positivity
   have ht : 0 < |T| / 2 := by positivity
-  have hcoth : 0 < coth (π * ℓ * |T| / 2) := coth_pos (by positivity)
+  have hcoth : 0 < coth (π * ℓ * |T| / 2) := coth_pos_of_pos (by positivity)
   have hraw := h_ℓ_halfInteger k R (mul_ne_zero hℓ.ne' hT)
   rw [← hℓeq] at hraw
   rw [hraw]
@@ -12177,7 +12096,7 @@ def nnDensity {d : ℕ} (g : TestFunction d) (hg : ∀ x, 0 ≤ (g x).re) (x : E
 
 theorem nnDensity_measurable {d : ℕ} (g : TestFunction d) (hg : ∀ x, 0 ≤ (g x).re) :
     Measurable (nnDensity g hg) :=
-  ((Complex.continuous_re.comp g.continuous).subtype_mk hg).measurable
+  ((Complex.continuous_re.comp g.continuous).nonnegMk hg).measurable
 
 /-- The finite measure `Re g(x) dx` of a nonnegative test function. -/
 def nnMeasure {d : ℕ} (g : TestFunction d) (hg : ∀ x, 0 ≤ (g x).re) : Measure (Euclidean d) :=
@@ -12273,7 +12192,7 @@ theorem normalizedCost_ge_of_no_antiSelfFourierWitness {d : ℕ} (f : RadialAdmi
         rw [Complex.sub_im, balanced_fourier_real f x, balanced_real f x, sub_zero]
       radial := fun x y hxy ↦ by
         change 𝓕 (balanced f) x - balanced f x = 𝓕 (balanced f) y - balanced f y
-        rw [IsRadial.fourier (balanced_radial f) x y hxy, balanced_radial f x y hxy]
+        rw [(balanced_radial f).fourier hxy, balanced_radial f hxy]
       ne_zero := antiFourierPart_balanced_ne_zero f hd
       fourier_eq := by simpa using fourier_antiFourierPart _ (balanced_radial f)
       zero := antiFourierPart_zero _ (balanced_fourier_zero f hd)
@@ -16423,7 +16342,7 @@ theorem saddleSmallRadiusPhase_pole_factorization (ε ℓ : ℝ) (n : ℕ) :
         Real.exp (ℓ * (h_εI ε (1 + 2 * (n : ℝ) / ℓ) - h_εI ε 1) - 2 * (n : ℝ) * h₁' ε) := by
   rw [show ℓ * h_εI ε (1 + 2 * (n : ℝ) / ℓ) = ℓ * h_εI ε 1 + (n : ℝ) * (2 * h₁' ε) +
       (ℓ * (h_εI ε (1 + 2 * (n : ℝ) / ℓ) - h_εI ε 1) - 2 * (n : ℝ) * h₁' ε) by ring,
-    Real.exp_add, Real.exp_add, Real.exp_nat_mul]
+    Real.exp_add, Real.exp_add, Real.exp_natCast_mul]
 
 theorem poleResiduePlus_mul_pow_eq_smallCoefficient {ε ℓ : ℝ} (hε : 0 < ε) (hℓ : 0 < ℓ)
     (n : ℕ) (r : ℝ) :
@@ -17458,7 +17377,7 @@ theorem X_fℝ_of_source {d : ℕ} (hd : 0 < d) {F G : ℝ → ℂ}
 
 /-- A test function of the form `x ↦ F ‖x‖` is radial. -/
 theorem isRadial_of_source {d : ℕ} {F : ℝ → ℂ} {f : TestFunction d}
-    (hf : ∀ x : Euclidean d, f x = F ‖x‖) : IsRadial f := fun x y hxy ↦ by
+    (hf : ∀ x : Euclidean d, f x = F ‖x‖) : IsRadial f := fun x y (hxy : ‖x‖ = ‖y‖) ↦ by
   rw [hf x, hf y, hxy]
 
 /-! ### The Fourier data of the profiles `f_P` -/
@@ -17956,7 +17875,7 @@ theorem N_ℓ_half_pow_le (ℓ : ℝ) :
     linarith [N_ℓ_lower ℓ]
   have hnonneg : (0 : ℝ) ≤ ((N_ℓ ℓ + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
   rw [show ((1 : ℝ) / 2) ^ (N_ℓ ℓ + 1) = exp (((N_ℓ ℓ + 1 : ℕ) : ℝ) * log (1 / 2 : ℝ)) by
-    rw [exp_nat_mul, exp_log (by norm_num)]]
+    rw [exp_natCast_mul, exp_log (by norm_num)]]
   exact exp_le_exp.mpr (by nlinarith)
 
 /-- Majorant for the factorial tail of the truncated residue series. -/
@@ -18251,7 +18170,7 @@ theorem upperGammaTruncatedDampingIntegrand_eq_sum (ℓ η T : ℝ) (n : ℕ) (a
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have he : exp (-η * a) * exp (-(2 * a / ℓ)) ^ k = exp (-(η + 2 * (k : ℝ) / ℓ) * a) := by
-    rw [← exp_nat_mul, ← exp_add]
+    rw [← exp_natCast_mul, ← exp_add]
     congr 1
     ring
   rw [div_mul_eq_mul_div, mul_assoc, he]
@@ -18964,7 +18883,7 @@ theorem taylorRemainderPlus_negativeContour_bound {ε ℓ : ℝ} (hε : 0 < ε)
 theorem y_r_sqrt_eq_source (ε : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     √(y_r ε r) = r * exp (log π / 2 + h₁' ε) := by
   have hsq : (r * exp (log π / 2 + h₁' ε)) ^ 2 = y_r ε r := by
-    rw [mul_pow, ← exp_nat_mul, y_r]
+    rw [mul_pow, ← exp_natCast_mul, y_r]
     rw [show ((2 : ℕ) : ℝ) * (log π / 2 + h₁' ε) = log π + 2 * h₁' ε by push_cast; ring, exp_add,
       exp_log pi_pos]
     ring
@@ -18976,7 +18895,7 @@ theorem y_r_halfIntegerFactor (ε : ℝ) {r : ℝ} (hr : 0 ≤ r) (N : ℕ) :
   have hsqrt := y_r_sqrt_eq_source ε hr
   have hsq : (r * exp (log π / 2 + h₁' ε)) ^ 2 = y_r ε r := by
     rw [← hsqrt, sq_sqrt (y_r_nonneg ε r)]
-  rw [exp_nat_mul, ← mul_pow, hsqrt, ← hsq, ← pow_mul, ← pow_succ']
+  rw [exp_natCast_mul, ← mul_pow, hsqrt, ← hsq, ← pow_mul, ← pow_succ']
 
 /-- The phase error `λ(h_ε(κ) - h_ε(1)) - (2N+1)h₁'` of the negative Taylor contour. -/
 def saddleNegativeContourPhaseError (ε ℓ : ℝ) (N : ℕ) : ℝ :=
@@ -20837,7 +20756,7 @@ theorem GkerN_eq_sum (ℓ η T : ℝ) (n : ℕ) (a : ℝ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have he : Complex.exp (-(η : ℂ) * (a : ℂ)) * Complex.exp (-(2 * (a : ℂ) / (ℓ : ℂ))) ^ k =
       Complex.exp (-((η : ℂ) + 2 * (k : ℂ) / (ℓ : ℂ)) * (a : ℂ)) := by
-    rw [← Complex.exp_nat_mul, ← Complex.exp_add]
+    rw [← Complex.exp_natCast_mul, ← Complex.exp_add]
     congr 1
     ring
   unfold Lker
@@ -21191,7 +21110,7 @@ theorem saddleGaussianTailWeight_nonneg (T : ℝ) : 0 ≤ saddleGaussianTailWeig
 /-- If `|T| ≤ e ^ x` for some `x ≥ 0`, the cubic weight is at most `2 e ^ (3x)`. -/
 theorem saddleGaussianTailWeight_le_two_exp_three {T x : ℝ} (hx : 0 ≤ x) (hT : |T| ≤ exp x) :
     saddleGaussianTailWeight T ≤ 2 * exp (3 * x) := by
-  have hexp : exp (3 * x) = exp x ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+  have hexp : exp (3 * x) = exp x ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
   have hone : 1 ≤ exp (3 * x) := Real.one_le_exp (by positivity)
   have hcube : |T| ^ 3 ≤ exp (3 * x) := by
     rw [hexp]; exact pow_le_pow_left₀ (abs_nonneg T) hT 3
@@ -21343,7 +21262,7 @@ theorem eventually_saddleGaussianOuterPhi_uniform_polynomial {B Q c δ₀ K : �
       (div_pos hκ hKpos)] with ℓ hℓ δ hδ
     have hη : (0 : ℝ) < 2 + δ := by linarith [hδ₀.trans hδ]
     have hpower : (2 + δ) ^ 4 = exp (4 * log (2 + δ)) := by
-      rw [← Real.exp_log hη, ← Real.exp_nat_mul, Real.exp_log hη]
+      rw [← Real.exp_log hη, ← Real.exp_natCast_mul, Real.exp_log hη]
       norm_num
     have hproduct : exp ((B + 1) / 2 * δ) * exp (4 * log (2 + δ)) *
         exp (-c * ℓ * Q * exp (B * δ)) = exp (saddleGaussianOuterPhi B Q c ℓ δ) := by
@@ -24136,9 +24055,9 @@ theorem abs_logSqrtKernel_le_tail (x u : ℝ) {t : ℝ} (ht : 1 ≤ t) :
 theorem logSqrtTail_integrable {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun t : ℝ ↦ exp (-t) + exp (-x * t)) (Ioi 1) := by
   have h1 : IntegrableOn (fun t : ℝ ↦ exp (-t)) (Ioi 1) := by
-    simpa using (integrableOn_exp_neg_mul_Ioi (a := (1 : ℝ)) zero_lt_one).mono_set
+    simpa using (exp_neg_integrableOn_Ioi 0 (zero_lt_one (α := ℝ))).mono_set
       (Ioi_subset_Ioi zero_le_one)
-  exact h1.add ((integrableOn_exp_neg_mul_Ioi hx).mono_set (Ioi_subset_Ioi zero_le_one))
+  exact h1.add ((exp_neg_integrableOn_Ioi 0 hx).mono_set (Ioi_subset_Ioi zero_le_one))
 
 /-- Fubini's hypothesis: `p(u) (e^{-t} - e^{-xt} cos (ut)) / t` is integrable on `ℝ × (0, ∞)`. -/
 theorem poissonLogistic_logSqrtKernel_integrable {x : ℝ} (hx : 0 < x) :
@@ -25281,18 +25200,6 @@ open Complex (I)
 
 section
 
-open Metric MeasureTheory
-
-variable {r : ℝ} {ι : Type*} [Fintype ι]
-
-theorem EuclideanSpace.euclidean_ball_volume_positive [Nonempty ι] (x : EuclideanSpace ℝ ι)
-    (hr : 0 < r) : 0 < volume (ball x r) :=
-  measure_ball_pos volume x hr
-
-end
-
-section
-
 open MeasureTheory Metric Filter
 open Module
 
@@ -25449,7 +25356,7 @@ lemma rescale_upper_packing_density {d : ℕ} (S : SpherePacking d) {c : ℝ} (h
 theorem packing_supremum_eq_unit_separation {d : ℕ} : SpherePackingConstant d =
     ⨆ (S : SpherePacking d) (_ : S.separation = 1), S.upperPackingDensity := by
   rw [iSup_subtype', SpherePackingConstant]
-  refine le_antisymm (iSup_le fun S ↦ ?_) (iSup_le fun S ↦ le_iSup upperPackingDensity S.1)
+  refine le_antisymm (iSup_le fun S ↦ ?_) (iSup_le fun S ↦ le_iSup upperPackingDensity S.val)
   simpa [rescale_upper_packing_density] using
     le_iSup (fun S : { S : SpherePacking d // S.separation = 1 } ↦ S.val.upperPackingDensity)
       ⟨S.rescaleConfiguration (inv_pos.mpr S.separation_pos),
@@ -25502,7 +25409,7 @@ theorem SpherePacking.center_count_in_ball_upper_bound (hd : 0 < d) (R : ℝ) :
     Measure.addHaar_ball_center, ENNReal.tsum_set_const] at h
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rwa [← ENNReal.le_div_iff_mul_le] at h <;> left
-  · exact (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne'
+  · exact (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
   · exact measure_ball_lt_top.ne
 
 theorem SpherePacking.center_count_in_ball_lower_bound (R : ℝ) : (S.centers ∩ ball 0 R).encard ≥
@@ -25523,7 +25430,7 @@ theorem SpherePacking.finite_centers_inside_ball (R : ℝ) : Finite ↑(S.center
   refine ENat.toENNReal_lt.mp <| lt_of_le_of_lt (S.center_count_in_ball_upper_bound hd' R) ?_
   exact ENNReal.div_lt_top (lt_of_le_of_lt (volume.mono Set.inter_subset_right)
       measure_ball_lt_top).ne
-    (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne'
+    (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
 
 theorem SpherePacking.local_density_lower_bound (hd : 0 < d) (R : ℝ) : S.densityInsideRadius R
       ≥ (S.centers ∩ ball 0 (R - S.separation / 2)).encard
@@ -25532,7 +25439,7 @@ theorem SpherePacking.local_density_lower_bound (hd : 0 < d) (R : ℝ) : S.densi
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rw [densityInsideRadius, occupiedBallRegion]
   refine ENNReal.div_le_div_right ((ENNReal.le_div_iff_mul_le
-    (Or.inl (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne')
+    (Or.inl (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne')
     (Or.inl measure_ball_lt_top.ne)).1 ?_) _
   simpa [sub_add_cancel] using S.center_count_in_ball_upper_bound hd (R - S.separation / 2)
 
@@ -25543,7 +25450,7 @@ theorem SpherePacking.local_density_upper_bound (hd : 0 < d) (R : ℝ) : S.densi
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rw [densityInsideRadius, occupiedBallRegion]
   refine ENNReal.div_le_div_right ((ENNReal.div_le_iff_le_mul
-    (Or.inl (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne')
+    (Or.inl (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne')
     (Or.inl measure_ball_lt_top.ne)).1 ?_) _
   simpa [add_sub_cancel_right] using S.center_count_in_ball_lower_bound (R + S.separation / 2)
 
@@ -25611,7 +25518,7 @@ lemma finite_centers_in_bounded_region (hD_isBounded : IsBounded D) (hd : 0 < d)
       (⋃ x : ↑(S.centers ∩ D), ball (x : EuclideanSpace ℝ (Fin d)) (S.separation / 2)) := by
     refine isBounded_iff_forall_norm_le.2 ⟨M + S.separation / 2, fun y hy ↦ ?_⟩
     obtain ⟨x, hx⟩ := Set.mem_iUnion.1 hy
-    exact (norm_le_norm_add_norm_sub' y x).trans (add_le_add (hM _ x.2.2)
+    exact (norm_le_norm_add_norm_sub' y x).trans (add_le_add (hM _ x.property.2)
       (by simpa [dist_eq_norm] using (mem_ball.1 hx).le))
   have hdisj : Pairwise (Function.onFun Disjoint fun x : ↑(S.centers ∩ D) ↦
       ball (x : EuclideanSpace ℝ (Fin d)) (S.separation / 2)) := by
@@ -25622,7 +25529,7 @@ lemma finite_centers_in_bounded_region (hD_isBounded : IsBounded D) (hd : 0 < d)
   simpa [Measure.addHaar_ball_center, Set.finite_univ_iff] using
     Measure.finite_const_le_meas_of_disjoint_iUnion volume
       (As := fun x : ↑(S.centers ∩ D) ↦ ball (x : EuclideanSpace ℝ (Fin d)) (S.separation / 2))
-      (euclidean_ball_volume_positive (0 : EuclideanSpace ℝ (Fin d)) (half_pos S.separation_pos))
+      (measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d)) (half_pos S.separation_pos))
       (fun _ ↦ measurableSet_ball) hdisj hbdd.measure_lt_top.ne
 
 end aux_lemmas
@@ -25681,18 +25588,18 @@ noncomputable def PeriodicSpherePacking.centerOrbitEquivFundamentalRegion
   have h_vadd (g : S.lattice) (x : S.centers) :
       ((g +ᵥ x : S.centers) : EuclideanSpace ℝ (Fin d)) = (g : EuclideanSpace ℝ (Fin d)) + x := rfl
   refine (Equiv.ofBijective
-    (fun x : ↑(S.centers ∩ D) ↦ Quotient.mk _ (⟨x.1, x.2.1⟩ : S.centers)) ⟨?_, ?_⟩).symm
+    (fun x : ↑(S.centers ∩ D) ↦ Quotient.mk _ (⟨x.val, x.property.1⟩ : S.centers)) ⟨?_, ?_⟩).symm
   · intro x y hxy
     obtain ⟨g, hg⟩ := Quotient.exact hxy
-    have hco : (g : EuclideanSpace ℝ (Fin d)) + y.1 = x.1 := by
+    have hco : (g : EuclideanSpace ℝ (Fin d)) + y.val = x.val := by
       simpa only [h_vadd] using congrArg Subtype.val hg
-    have hgD : (g : EuclideanSpace ℝ (Fin d)) + y.1 ∈ D := hco.symm ▸ x.2.2
-    have hgzero : g = 0 := (hD_unique_covers y.1).unique hgD (by simpa using y.2.2)
+    have hgD : (g : EuclideanSpace ℝ (Fin d)) + y.val ∈ D := hco.symm ▸ x.property.2
+    have hgzero : g = 0 := (hD_unique_covers y.val).unique hgD (by simpa using y.property.2)
     exact Subtype.ext (by simpa [hgzero] using hco.symm)
   · intro q
     refine Quotient.inductionOn q fun x ↦ ?_
     obtain ⟨g, hg, -⟩ := hD_unique_covers (x : EuclideanSpace ℝ (Fin d))
-    exact ⟨⟨(g +ᵥ x : S.centers), (g +ᵥ x : S.centers).2, (h_vadd g x).symm ▸ hg⟩,
+    exact ⟨⟨(g +ᵥ x : S.centers), (g +ᵥ x : S.centers).property, (h_vadd g x).symm ▸ hg⟩,
       Quotient.sound ⟨g, Subtype.ext rfl⟩⟩
 
 noncomputable instance PeriodicSpherePacking.finiteCenterTranslationQuotient :
@@ -25947,7 +25854,7 @@ theorem PeriodicSpherePacking.encard_lattice_le_volume_div
   have hnonzero : volume D ≠ 0 :=
     (isAddFundamentalDomain_of_unique_cover S D hD_unique_covers hD_measurable).measure_ne_zero
       fun hv ↦ by
-        have hp := euclidean_ball_volume_positive (0 : EuclideanSpace ℝ (Fin d)) one_pos
+        have hp := measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d)) one_pos
         simp [hv] at hp
   refine (ENNReal.le_div_iff_mul_le (Or.inl hnonzero) (Or.inl hfinite)).2 ?_
   calc
@@ -26084,7 +25991,7 @@ theorem volume_ball_add_div_volume_ball_add_tendsto_one {d : ℕ} {C C' : ℝ} (
   have henn : Tendsto (fun R : ℝ ↦ ENNReal.ofReal (((R + C) / (R + C')) ^ d)) atTop (𝓝 1) := by
     simpa using tendsto_ofReal (hratio.pow d)
   have hV₀ : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ 0 :=
-    (euclidean_ball_volume_positive 0 one_pos).ne'
+    (measure_ball_pos volume 0 one_pos).ne'
   have hV : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
   refine henn.congr' ?_
   filter_upwards [eventually_gt_atTop (max (-C) (-C'))] with R hR
@@ -26154,7 +26061,7 @@ theorem periodic_packing_supremum_eq_unit_separation :
     S.upperPackingDensity := by
   rw [iSup_subtype', PeriodicSpherePackingConstant]
   refine le_antisymm (iSup_le fun S ↦ ?_)
-    (iSup_le fun S ↦ le_iSup (fun S : PeriodicSpherePacking d ↦ S.upperPackingDensity) S.1)
+    (iSup_le fun S ↦ le_iSup (fun S : PeriodicSpherePacking d ↦ S.upperPackingDensity) S.val)
   rw [← rescale_upper_packing_density S.toSpherePacking (inv_pos.mpr S.separation_pos)]
   exact le_iSup (fun x : { x : PeriodicSpherePacking d // x.separation = 1 } ↦
       x.val.upperPackingDensity)
@@ -26227,7 +26134,7 @@ theorem PeriodicSpherePacking.packing_density_zero_of_empty_centers (S : Periodi
   simp only [Set.toFinset_card, ENat.toENNReal_coe, ENNReal.div_eq_zero_iff, mul_eq_zero,
     Nat.cast_eq_zero, ENNReal.coe_ne_top, or_false]
   have := @Fintype.ofFinite _ <| finite_centers_in_bounded_region S D hD_isBounded hd
-  have : IsEmpty (↥(S.centers ∩ D)) := ⟨fun x ↦ instEmpty.false ⟨x.1, x.2.1⟩⟩
+  have : IsEmpty (↥(S.centers ∩ D)) := ⟨fun x ↦ instEmpty.false ⟨x.val, x.property.1⟩⟩
   simp
 
 end Empty_Centers
@@ -26517,7 +26424,7 @@ lemma finite_axisCellLattice_inter_ball (L : ℝ) (hL : 0 < L) (R : ℝ) :
   refine ((ZSpan.setFinite_inter (axisCellBasis (d := d) L hL)
     (Metric.isBounded_ball (x := (0 : EuclideanSpace ℝ (Fin d))) (r := R))).preimage
     (f := fun g : axisCellLattice (d := d) L hL ↦ (g : EuclideanSpace ℝ (Fin d)))
-    Subtype.val_injective.injOn).subset fun g hg ↦ ⟨hg, g.2⟩
+    Subtype.val_injective.injOn).subset fun g hg ↦ ⟨hg, g.property⟩
 
 end PeriodicConstantApprox
 
@@ -27619,7 +27526,7 @@ theorem LinearProgrammingBound' [Nonempty P.centers] (hne_zero : f ≠ 0)
   have hfunction : 0 < (f 0).re :=
     test_function_positive_at_origin hne_zero hReal hRealFourier hCohnElkies₂
   have hball : volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2)) ≠ 0 :=
-    (EuclideanSpace.euclidean_ball_volume_positive (0 : EuclideanSpace ℝ (Fin d))
+    (Metric.measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d))
       (by norm_num : (0 : ℝ) < 1 / 2)).ne'
   by_cases hfourier_zero : (𝓕 f 0).re = 0
   · simp [hfourier_zero, div_eq_mul_inv, (Real.toNNReal_pos.mpr hfunction).ne',
@@ -27930,7 +27837,7 @@ theorem signRadius_le {g : Euclidean d → ℝ} {R : ℝ≥0}
 
 theorem le_signRadius {g : Euclidean d → ℝ} {a : ℝ≥0∞}
     (h : ∀ R : ℝ≥0, (∀ x : Euclidean d, (R : ℝ) ≤ ‖x‖ → 0 ≤ g x) → a ≤ R) : a ≤ signRadius g :=
-  le_iInf fun R ↦ h R.1 R.2
+  le_iInf fun R ↦ h R.val R.property
 
 /-- If `g` fails to be nonnegative outside the ball of radius `R`, then `r(g) ≥ R`. -/
 theorem le_signRadius_of_not_nonneg_outside {g : Euclidean d → ℝ} {R : ℝ}
@@ -28199,23 +28106,13 @@ theorem translate_decay_bound (f : TestFunction d) (y : Euclidean d) (k n : ℕ)
           (SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℂ) (m := (k, n)) le_rfl le_rfl f (x - y))
           (by positivity)
 
-/-- The translate `x ↦ f (x - y)` of a test function. -/
-def translate (f : TestFunction d) (y : Euclidean d) : TestFunction d where
-  toFun x := f (x - y)
-  smooth' := (f.smooth ⊤).comp (contDiff_id.sub contDiff_const)
-  decay' k n := ⟨_, translate_decay_bound f y k n⟩
-
-@[simp] theorem translate_apply (f : TestFunction d) (y x : Euclidean d) :
-    translate f y x = f (x - y) :=
-  rfl
-
 theorem iteratedFDeriv_translate (f : TestFunction d) (y : Euclidean d) (n : ℕ) (x : Euclidean d) :
-    iteratedFDeriv ℝ n (translate f y : Euclidean d → ℂ) x =
+    iteratedFDeriv ℝ n (f.compSubConstCLM ℂ y : Euclidean d → ℂ) x =
       iteratedFDeriv ℝ n (f : Euclidean d → ℂ) (x - y) :=
   iteratedFDeriv_comp_sub n y x
 
 theorem seminorm_translate_le (f : TestFunction d) (y : Euclidean d) (k n : ℕ) :
-    SchwartzMap.seminorm ℂ k n (translate f y) ≤
+    SchwartzMap.seminorm ℂ k n (f.compSubConstCLM ℂ y) ≤
       (1 + ‖y‖) ^ k *
         (2 ^ k * (Finset.Iic (k, n)).sup (fun m ↦ SchwartzMap.seminorm ℂ m.1 m.2) f) :=
   SchwartzMap.seminorm_le_bound ℂ k n _
@@ -28235,14 +28132,14 @@ variable {d : ℕ}
 def schwartzConvolution (h : Euclidean d → ℂ) (hh : AEStronglyMeasurable h volume)
     (hmom : ∀ k : ℕ, Integrable fun a ↦ (1 + ‖a‖) ^ k * ‖h a‖) (f : TestFunction d) :
     TestFunction d :=
-  schwartzIntegral volume (fun a ↦ h a • translate f a)
+  schwartzIntegral volume (fun a ↦ h a • f.compSubConstCLM ℂ a)
     (fun k n a ↦ ‖h a‖ * ((1 + ‖a‖) ^ k *
       (2 ^ k * (Finset.Iic (k, n)).sup (fun m ↦ SchwartzMap.seminorm ℂ m.1 m.2) f)))
     (fun n x ↦ by
-      have heq : ∀ a, iteratedFDeriv ℝ n ((h a • translate f a : TestFunction d) :
+      have heq : ∀ a, iteratedFDeriv ℝ n ((h a • f.compSubConstCLM ℂ a : TestFunction d) :
           Euclidean d → ℂ) x = h a • iteratedFDeriv ℝ n (f : Euclidean d → ℂ) (x - a) := fun a ↦ by
-        change iteratedFDeriv ℝ n (h a • (translate f a : Euclidean d → ℂ)) x = _
-        rw [iteratedFDeriv_const_smul_apply (((translate f a).smooth ⊤).of_le
+        change iteratedFDeriv ℝ n (h a • (f.compSubConstCLM ℂ a : Euclidean d → ℂ)) x = _
+        rw [iteratedFDeriv_const_smul_apply (((f.compSubConstCLM ℂ a).smooth ⊤).of_le
           (mod_cast le_top)).contDiffAt, iteratedFDeriv_translate]
       simp_rw [heq]
       exact hh.smul (((f.smooth ⊤).continuous_iteratedFDeriv (mod_cast le_top)).comp
@@ -28261,7 +28158,7 @@ theorem schwartzConvolution_apply (h : Euclidean d → ℂ) (hh : AEStronglyMeas
     (x : Euclidean d) :
     schwartzConvolution h hh hmom f x = (h ⋆[ContinuousLinearMap.mul ℂ ℂ] f) x := by
   simp only [schwartzConvolution, schwartzIntegral_apply, convolution_def,
-    ContinuousLinearMap.mul_apply', smul_apply, translate_apply, smul_eq_mul]
+    ContinuousLinearMap.mul_apply', smul_apply, SchwartzMap.compSubConstCLM_apply, smul_eq_mul]
 
 end Mollify
 
@@ -28644,7 +28541,7 @@ theorem gaussianReal_eq_of_norm_eq (b : ℝ) : IsRadial (gaussianReal (d := d) b
   fun _ _ h ↦ by simp [gaussianReal, h]
 
 theorem gaussianReal_neg (b : ℝ) (x : Euclidean d) : gaussianReal b (-x) = gaussianReal b x :=
-  gaussianReal_eq_of_norm_eq b _ _ (norm_neg x)
+  gaussianReal_eq_of_norm_eq b (norm_neg x)
 
 theorem gaussianReal_smul (b c : ℝ) (x : Euclidean d) :
     gaussianReal b (c • x) = gaussianReal (b * c ^ 2) x := by
@@ -28747,7 +28644,7 @@ theorem η_n_le_one (n : ℕ) (x : Euclidean d) : η_n n x ≤ 1 :=
   gaussianReal_le_one (by positivity) x
 
 theorem η_n_eq_of_norm_eq (n : ℕ) : IsRadial (η_n (d := d) n) :=
-  fun x y h ↦ gaussianReal_eq_of_norm_eq _ x y h
+  gaussianReal_eq_of_norm_eq _
 
 theorem integrable_κ_n (n : ℕ) : Integrable (κ_n (d := d) n) :=
   (integrable_gaussianReal (by positivity)).const_mul _
@@ -28810,7 +28707,7 @@ theorem pow_mul_exp_neg_sq_le {c : ℝ} (hc : 0 < c) (k : ℕ) {r : ℝ} (hr : 0
         gcongr
         simpa [add_comm] using Real.add_one_le_exp r
     _ = Real.exp (k * r - c * r ^ 2) := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add]
+        rw [← Real.exp_natCast_mul, ← Real.exp_add]
         ring_nf
     _ ≤ Real.exp ((k : ℝ) ^ 2 / (4 * c)) := by
         rw [Real.exp_le_exp, le_div_iff₀ (by positivity)]
@@ -28850,7 +28747,7 @@ theorem integral_bumpUnitReal (d : ℕ) : ∫ x, bumpUnitReal d x = 1 := by
 theorem bumpUnit_real (d : ℕ) : IsRealValued (bumpUnit d) := fun x ↦ by simp [bumpUnit_apply]
 
 theorem bumpUnit_radial (d : ℕ) : IsRadial (bumpUnit d) := fun x y hxy ↦ by
-  rw [bumpUnit_apply, bumpUnit_apply, bumpUnitReal_eq_of_norm_eq _ _ hxy]
+  rw [bumpUnit_apply, bumpUnit_apply, bumpUnitReal_eq_of_norm_eq hxy]
 
 theorem integral_bumpUnit (d : ℕ) : ∫ x, bumpUnit d x = 1 := by
   simp_rw [bumpUnit_apply]
@@ -28875,11 +28772,11 @@ theorem bumpKernel_real (n : ℕ) : IsRealValued (bumpKernel (d := d) n) := fun 
   simp [bumpKernel_apply]
 
 theorem bumpKernelReal_eq_of_norm_eq (n : ℕ) : IsRadial (bumpKernelReal (d := d) n) :=
-  fun _ _ h ↦ congrArg ((n + 1 : ℝ) ^ d * ·) (bumpUnitReal_eq_of_norm_eq _ _ (by
+  fun _ _ h ↦ congrArg ((n + 1 : ℝ) ^ d * ·) (bumpUnitReal_eq_of_norm_eq (by
     simp [norm_smul, h]))
 
 theorem bumpKernel_radial (n : ℕ) : IsRadial (bumpKernel (d := d) n) := fun x y hxy ↦ by
-  rw [bumpKernel_apply, bumpKernel_apply, bumpKernelReal_eq_of_norm_eq n _ _ hxy]
+  rw [bumpKernel_apply, bumpKernel_apply, bumpKernelReal_eq_of_norm_eq n hxy]
 
 theorem bumpKernel_eq_scaledKernel (n : ℕ) :
     (bumpKernel n : Euclidean d → ℂ) = scaledKernel (bumpUnit d) (n + 1) := by
@@ -29304,7 +29201,7 @@ theorem integral_eq_sphereArea_mul_of_radial (hd : 0 < d) {F : Euclidean d → �
     ∫ x, F x = sphereArea d * ∫ r in Ioi (0 : ℝ), r ^ (d - 1) * F (r • radialUnitDirection hd) := by
   have := nontrivial_euclidean hd
   have hrad : ∀ x, F x = F (‖x‖ • radialUnitDirection hd) := fun x ↦
-    hF _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+    hF (by simp [norm_smul, norm_radialUnitDirection hd])
   calc ∫ x, F x = ∫ x, (fun r : ℝ ↦ F (r • radialUnitDirection hd)) ‖x‖ :=
         integral_congr_ae (.of_forall hrad)
     _ = _ := by
@@ -29318,7 +29215,7 @@ theorem integrable_iff_of_radial (hd : 0 < d) {F : Euclidean d → ℝ} (hF : Is
       IntegrableOn (fun r : ℝ ↦ r ^ (d - 1) * F (r • radialUnitDirection hd)) (Ioi 0) := by
   have := nontrivial_euclidean hd
   have hrad : F = fun x ↦ (fun r : ℝ ↦ F (r • radialUnitDirection hd)) ‖x‖ := funext fun x ↦
-    hF _ _ (by simp [norm_smul, norm_radialUnitDirection hd])
+    hF (by simp [norm_smul, norm_radialUnitDirection hd])
   conv_lhs => rw [hrad]
   rw [integrable_fun_norm_addHaar volume (f := fun r : ℝ ↦ F (r • radialUnitDirection hd)),
     finrank_euclideanSpace_fin]
@@ -29340,7 +29237,7 @@ absolutely. -/
 theorem integrableOn_rpow_mul_profile :
     IntegrableOn (fun r : ℝ ↦ r ^ ((d / 2 : ℝ) - 1) * g (r • radialUnitDirection hd)) (Ioi 0) := by
   have hrad : IsRadial fun x : Euclidean d ↦ g x * ‖x‖ ^ (-(d / 2 : ℝ)) := fun x y hxy ↦ by
-    simp only [hg x y hxy, hxy]
+    simp only [hg hxy, hxy]
   have hint := (integrable_iff_of_radial hd hrad).1 (integrable_mul_norm_rpow_neg_half hd
     g.integrable (C := ∫ y, ‖g y‖) fun x ↦ g.norm_apply_le x)
   refine hint.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
@@ -29353,7 +29250,7 @@ theorem integrableOn_rpow_mul_profile :
 theorem integral_rpow_mul_profile :
     ∫ r in Ioi (0 : ℝ), r ^ ((d / 2 : ℝ) - 1) * g (r • radialUnitDirection hd) = 0 := by
   have hrad : IsRadial fun x : Euclidean d ↦ g x * ‖x‖ ^ (-(d / 2 : ℝ)) := fun x y hxy ↦ by
-    simp only [hg x y hxy, hxy]
+    simp only [hg hxy, hxy]
   have h := g.integral_mul_norm_rpow_eq_zero hd
   rw [integral_eq_sphereArea_mul_of_radial hd hrad] at h
   refine Eq.trans ?_ ((mul_eq_zero.1 h).resolve_left (sphereArea_pos hd).ne')
@@ -29369,7 +29266,7 @@ theorem rpow_mul_smul_eq (s : ℝ) (hs : 0 < s) :
     s ^ ((d / 2 : ℝ) - 1) * g (s • x) = (‖x‖ ^ ((d / 2 : ℝ) - 1))⁻¹ *
       ((‖x‖ * s) ^ ((d / 2 : ℝ) - 1) * g ((‖x‖ * s) • radialUnitDirection hd)) := by
   have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
-  rw [hg (s • x) ((‖x‖ * s) • radialUnitDirection hd) (by
+  rw [hg (show ‖s • x‖ = ‖(‖x‖ * s) • radialUnitDirection hd‖ by
     simp [norm_smul, norm_radialUnitDirection hd, abs_of_pos hs, mul_comm]),
     Real.mul_rpow hx'.le hs.le, ← mul_assoc, ← mul_assoc,
     inv_mul_cancel₀ (Real.rpow_pos_of_pos hx' _).ne', one_mul]
@@ -29449,9 +29346,9 @@ theorem tailIntegral_eq_of_zero (g : Euclidean d → ℝ) (hg : g 0 = 0) (x : Eu
   · exact tailIntegral_of_ne_zero g hx
 
 /-- `T_d g` is radial when `g` is. -/
-theorem IsRadial.tailIntegral {g : Euclidean d → ℝ} (hg : IsRadial g) :
+theorem _root_.Function.IsRadial.tailIntegral {g : Euclidean d → ℝ} (hg : IsRadial g) :
     IsRadial (tailIntegral d g) := by
-  intro x y hxy
+  intro x y (hxy : ‖x‖ = ‖y‖)
   by_cases hx : x = 0
   · have hy : y = 0 := norm_eq_zero.1 (by rw [← hxy, hx, norm_zero])
     simp [hx, hy]
@@ -29459,7 +29356,7 @@ theorem IsRadial.tailIntegral {g : Euclidean d → ℝ} (hg : IsRadial g) :
     rw [tailIntegral_of_ne_zero g hx, tailIntegral_of_ne_zero g hy]
     congr 1
     refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
-    rw [hg (t • x) (t • y) (by simp [norm_smul, hxy])]
+    rw [hg (show ‖t • x‖ = ‖t • y‖ by simp [norm_smul, hxy])]
 
 namespace SignEigenfunction
 
@@ -29800,7 +29697,7 @@ theorem integrable_ofReal_gaussianDifference {t : ℝ} (ht : 0 < t) :
 
 theorem isRadial_gaussianDifference (t : ℝ) : IsRadial (gaussianDifference d t) :=
   fun x y h ↦ by
-    simp only [gaussianDifference, gaussianReal_eq_of_norm_eq _ x y h]
+    simp only [gaussianDifference, gaussianReal_eq_of_norm_eq _ h]
 
 theorem continuous_fourierGaussianDifference (t : ℝ) :
     Continuous (fourierGaussianDifference d t) :=
@@ -29819,7 +29716,7 @@ theorem integrable_ofReal_fourierGaussianDifference {t : ℝ} (ht : 0 < t) :
 theorem isRadial_fourierGaussianDifference (t : ℝ) :
     IsRadial (fourierGaussianDifference d t) :=
   fun x y h ↦ by
-    simp only [fourierGaussianDifference, gaussianReal_eq_of_norm_eq _ x y h]
+    simp only [fourierGaussianDifference, gaussianReal_eq_of_norm_eq _ h]
 
 /-- `𝓕φ_t(ξ) = (t^{-d/2} e^{-π|ξ|²/t} - (2t)^{-d/2} e^{-π|ξ|²/(2t)}) / (t^{-d/2} - (2t)^{-d/2})`. -/
 theorem fourier_gaussianDifference {t : ℝ} (ht : 0 < t) (ξ : Euclidean d) :
@@ -29943,8 +29840,8 @@ theorem integrable_ofReal_gaussianPerturbation {t : ℝ} (ht : 0 < t) :
 
 theorem isRadial_gaussianPerturbation (t : ℝ) : IsRadial (gaussianPerturbation d t) :=
   fun x y h ↦ by
-    simp only [gaussianPerturbation, isRadial_gaussianDifference t x y h,
-      isRadial_fourierGaussianDifference t x y h]
+    simp only [gaussianPerturbation, isRadial_gaussianDifference t h,
+      isRadial_fourierGaussianDifference t h]
 
 @[simp] theorem gaussianPerturbation_apply_zero (hd : 0 < d) {t : ℝ} (ht : 0 < t) :
     gaussianPerturbation d t 0 = -1 := by
@@ -30545,7 +30442,7 @@ theorem tailIntegral_pos {R : ℝ} (hR : ∀ x : Euclidean d, R ≤ ‖x‖ → 
     have ht : 1 < ‖y‖ / ‖x‖ := (one_lt_div hx').2 hy
     have hΦt := hzero _ ht
     simp only [hΦ] at hΦt
-    have hgy : g y = g ((‖y‖ / ‖x‖) • x) := hg _ _ (by
+    have hgy : g y = g ((‖y‖ / ‖x‖) • x) := hg (show ‖y‖ = ‖(‖y‖ / ‖x‖) • x‖ by
       rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hx'.ne'])
     rw [hgy]
     exact (mul_eq_zero.1 hΦt).resolve_left (Real.rpow_pos_of_pos (zero_lt_one.trans ht) _).ne'
@@ -30608,7 +30505,8 @@ theorem eq_zero_of_forall_integral_Ioo_eq_zero
   · have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
     have hfx := hderiv ‖x‖ hx'
     simp only [hf] at hfx
-    rw [Pi.zero_apply, hg x (‖x‖ • e) (by simp [norm_smul, he, norm_radialUnitDirection hd])]
+    rw [Pi.zero_apply, hg (show ‖x‖ = ‖‖x‖ • e‖ by
+      simp [norm_smul, he, norm_radialUnitDirection hd])]
     exact (mul_eq_zero.1 hfx).resolve_left (Real.rpow_pos_of_pos hx' _).ne'
 
 /-- `T_d g ≠ 0` (Proposition A.1). -/
@@ -30648,8 +30546,8 @@ theorem signRadius_tailIntegral_lt (hfin : signRadius (g : Euclidean d → ℝ) 
     rcases le_or_gt R ‖y‖ with h | h
     · exact (g.tailIntegral_pos hd hg hR h).le
     · have h' := hδpos ‖y‖ (by rw [abs_sub_lt_iff]; constructor <;> linarith)
-      rw [hg.tailIntegral (‖y‖ • e) y (by simp [norm_smul, he, norm_radialUnitDirection hd])]
-        at h'
+      rw [hg.tailIntegral (show ‖‖y‖ • e‖ = ‖y‖ by
+        simp [norm_smul, he, norm_radialUnitDirection hd])] at h'
       exact h'.le
   calc signRadius (tailIntegral d g) ≤ ENNReal.ofReal (R - δ / 2) :=
         signRadius_le (R := Real.toNNReal (R - δ / 2)) fun y hy ↦
@@ -31064,10 +30962,10 @@ theorem fourier_ae_eq_neg_of_tendsto_integral_mul (hf : IsMinimizingSequence a f
         Real.continuous_fourierChar continuous_inner (hf.integrable n).ofReal hΦi
       simp only [flip_innerₗ, smul_eq_mul] at this
       exact this
-    have hΦ2 : MemLp (Φ : Euclidean d → ℂ) 2 volume := Φ.memLp 2
+    have hΦ2 : MemLp (Φ : Euclidean d → ℂ) 2 volume := Φ.memLp 2 two_ne_zero
     have hFΦ2 : MemLp (𝓕 (Φ : Euclidean d → ℂ)) 2 volume := by
       rw [← SchwartzMap.fourier_coe]
-      exact (𝓕 Φ).memLp 2
+      exact (𝓕 Φ).memLp 2 two_ne_zero
     -- The two limits.
     have hlim1 : Tendsto (fun n ↦ ∫ x, (f n x : ℂ) * 𝓕 (Φ : Euclidean d → ℂ) x) atTop
         (𝓝 (∫ x, gℂ x * 𝓕 (Φ : Euclidean d → ℂ) x)) := by
@@ -31291,7 +31189,7 @@ theorem continuous_cutoffEigen (n : ℕ) : Continuous (cutoffEigen h n) :=
 
 theorem cutoffEigen_eq_of_norm_eq (hrad : IsRadial h) (n : ℕ) : IsRadial (cutoffEigen h n) :=
   fun x y hxy ↦ by
-    simp [cutoffEigen, η_n_eq_of_norm_eq n _ _ hxy, hrad x y hxy]
+    simp [cutoffEigen, η_n_eq_of_norm_eq n hxy, hrad hxy]
 
 theorem norm_cutoff_le (n : ℕ) (x : Euclidean d) : ‖(η_n n x : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_real, Real.norm_of_nonneg (η_n_nonneg n x)]
@@ -31344,8 +31242,8 @@ theorem q_n_comp_isometry (hrad : IsRadial h) (n : ℕ)
     _ = ∫ t, (ContinuousLinearMap.mul ℂ ℂ) (cutoffEigen h n t) (bumpKernel n (x - t)) := by
         refine integral_congr_ae (.of_forall fun t ↦ ?_)
         dsimp only
-        rw [← map_sub, cutoffEigen_eq_of_norm_eq h hrad n _ _ (A.norm_map t),
-          bumpKernel_radial n _ _ (A.norm_map (x - t))]
+        rw [← map_sub, cutoffEigen_eq_of_norm_eq h hrad n (A.norm_map t),
+          bumpKernel_radial n (A.norm_map (x - t))]
 
 theorem q_n_radial (hrad : IsRadial h) (n : ℕ) :
     IsRadial (q_n h n) := fun x y hxy ↦ by
@@ -31390,7 +31288,7 @@ theorem integrable_fourier_gaussianSmoothing (n : ℕ) :
 
 theorem gaussianSmoothing_neg (hrad : IsRadial h) (n : ℕ) (ξ : Euclidean d) :
     gaussianSmoothing h n (-ξ) = gaussianSmoothing h n ξ :=
-  convolution_neg_of_neg_eq _ (.of_forall fun x ↦ by simp [hrad (-x) x (norm_neg x)])
+  convolution_neg_of_neg_eq _ (.of_forall fun x ↦ by simp [hrad (norm_neg x)])
     (.of_forall fun x ↦ by simp [κ_n_neg])
 
 /-- `𝓕 (η_n h) = ς (h ⋆ κ_n)`: Fourier inversion applied to `𝓕 (h ⋆ κ_n) = ς η_n h`. -/
@@ -31483,8 +31381,8 @@ theorem p_n_real (hrad : IsRadial h) (n : ℕ) : IsRealValued (p_n h n) := fun x
   simp [Complex.mul_im, Complex.add_im, q_n_real h n x, fourier_q_n_real h hrad n x]
 
 theorem p_n_radial (hrad : IsRadial h) (n : ℕ) : IsRadial (p_n h n) := fun x y hxy ↦ by
-  rw [p_n_apply, p_n_apply, q_n_radial h hrad n x y hxy,
-    (q_n_radial h hrad n).fourier x y hxy]
+  rw [p_n_apply, p_n_apply, q_n_radial h hrad n hxy,
+    (q_n_radial h hrad n).fourier hxy]
 
 /-- `𝓕 p_n = ς p_n` (report §2.1). -/
 theorem fourier_p_n (hrad : IsRadial h) (n : ℕ) :
@@ -31492,7 +31390,7 @@ theorem fourier_p_n (hrad : IsRadial h) (n : ℕ) :
   have hsq : (𝓕 (𝓕 (q_n h n)) : TestFunction d) = q_n h n := by
     ext x
     rw [fourier_sq_apply]
-    exact q_n_radial h hrad n _ _ (norm_neg x)
+    exact q_n_radial h hrad n (norm_neg x)
   have e1 : (𝓕 (p_n h n) : TestFunction d) =
       (2⁻¹ : ℂ) • (𝓕 (q_n h n) + ((ς : ℤ) : ℂ) • 𝓕 (𝓕 (q_n h n))) := by
     rw [p_n, fourier_smul_testFunction, fourier_add_testFunction, fourier_smul_testFunction]
@@ -31576,7 +31474,7 @@ theorem fourier_eigenProjection {φ : TestFunction d} (hφ : IsRadial φ) :
   have hsq : (𝓕 (𝓕 φ) : TestFunction d) = φ := by
     ext x
     rw [fourier_sq_apply]
-    exact hφ _ _ (norm_neg x)
+    exact hφ (norm_neg x)
   have e1 : (𝓕 (eigenProjection ς φ) : TestFunction d) = 𝓕 φ + ((ς : ℤ) : ℂ) • 𝓕 (𝓕 φ) := by
     rw [eigenProjection, fourier_add_testFunction, fourier_smul_testFunction]
   ext x
@@ -31591,7 +31489,7 @@ theorem eigenProjection_real {φ : TestFunction d} (hr : IsRealValued φ) (hφ :
 
 theorem eigenProjection_radial {φ : TestFunction d} (hφ : IsRadial φ) :
     IsRadial (eigenProjection ς φ) := fun x y hxy ↦ by
-  rw [eigenProjection_apply, eigenProjection_apply, hφ x y hxy, hφ.fourier x y hxy]
+  rw [eigenProjection_apply, eigenProjection_apply, hφ hxy, hφ.fourier hxy]
 
 /-- A real radial test function `ψ` with `𝓕 ψ = ς ψ` and `ψ(0) ≠ 0` (the corrector `ψ_ς` of
 report §2.1): `P_ς(bump)` or `P_ς(bump(2·))`, at least one of which does not vanish at `0`
@@ -31640,7 +31538,7 @@ theorem exists_schwartz_approximation (hd : 0 < d) (h : SignEigenfunction d ς) 
     simp [sub_apply, smul_apply, Complex.sub_im, Complex.mul_im, Complex.div_im,
       p_n_real h hrad n x, p_n_real h hrad n 0, hψr 0, hψr x]
   · intro x y hxy
-    simp only [sub_apply, smul_apply, p_n_radial h hrad n x y hxy, hψrad x y hxy]
+    simp only [sub_apply, smul_apply, p_n_radial h hrad n hxy, hψrad hxy]
   · have e1 : (𝓕 (p_n h n - (p_n h n 0 / ψ 0) • ψ) : TestFunction d) =
         𝓕 (p_n h n) - (p_n h n 0 / ψ 0) • 𝓕 ψ := by
       rw [fourier_sub_testFunction, fourier_smul_testFunction]
@@ -32207,8 +32105,8 @@ def gMinus
       isRealValued_fMinusSchwartz hε hd horder x, sub_zero]
   radial := by
     intro x y hxy
-    rw [sub_apply, sub_apply, isRadial_fPlusSchwartz hε hd horder x y hxy,
-      isRadial_fMinusSchwartz hε hd horder x y hxy]
+    rw [sub_apply, sub_apply, isRadial_fPlusSchwartz hε hd horder hxy,
+      isRadial_fMinusSchwartz hε hd horder hxy]
   ne_zero := hne
   fourier_eq := by
     rw [← antiFourierPart_fMinusSchwartz hε hd horder,

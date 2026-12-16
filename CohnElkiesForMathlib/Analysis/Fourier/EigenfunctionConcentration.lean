@@ -64,10 +64,10 @@ theorem eLpNorm_indicator_le_of_ae_norm_le (hs : MeasurableSet s) (hf : AEStrong
 
 /-- A bounded measurable function vanishing outside a set of finite measure lies in every `Lᵖ`. -/
 theorem memLp_indicator_of_ae_norm_le (hs : MeasurableSet s) (hμs : μ s ≠ ∞)
-    (hf : AEStronglyMeasurable f μ) (hM : ∀ᵐ x ∂μ, ‖f x‖ ≤ M) : MemLp (s.indicator f) p μ :=
-  (eLpNorm_indicator_le_of_ae_norm_le hs hf hM).trans_lt
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg) hμs)
-      ENNReal.ofReal_lt_top)
+    (hf : AEStronglyMeasurable f μ) (hM : ∀ᵐ x ∂μ, ‖f x‖ ≤ M) : MemLp (s.indicator f) p μ := by
+  have : IsFiniteMeasure (μ.restrict s) := ⟨by simpa using hμs.lt_top⟩
+  exact (memLp_indicator_iff_restrict hs.nullMeasurableSet).2
+    (.of_bound hf.restrict M (ae_restrict_of_ae hM))
 
 end MeasureTheory
 

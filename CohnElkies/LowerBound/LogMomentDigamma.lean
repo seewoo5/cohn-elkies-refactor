@@ -114,9 +114,9 @@ theorem abs_logSqrtKernel_le_tail (x u : ℝ) {t : ℝ} (ht : 1 ≤ t) :
 theorem logSqrtTail_integrable {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun t : ℝ ↦ exp (-t) + exp (-x * t)) (Ioi 1) := by
   have h1 : IntegrableOn (fun t : ℝ ↦ exp (-t)) (Ioi 1) := by
-    simpa using (integrableOn_exp_neg_mul_Ioi (a := (1 : ℝ)) zero_lt_one).mono_set
+    simpa using (exp_neg_integrableOn_Ioi 0 (zero_lt_one (α := ℝ))).mono_set
       (Ioi_subset_Ioi zero_le_one)
-  exact h1.add ((integrableOn_exp_neg_mul_Ioi hx).mono_set (Ioi_subset_Ioi zero_le_one))
+  exact h1.add ((exp_neg_integrableOn_Ioi 0 hx).mono_set (Ioi_subset_Ioi zero_le_one))
 
 /-- Fubini's hypothesis: `p(u) (e^{-t} - e^{-xt} cos (ut)) / t` is integrable on `ℝ × (0, ∞)`. -/
 theorem poissonLogistic_logSqrtKernel_integrable {x : ℝ} (hx : 0 < x) :

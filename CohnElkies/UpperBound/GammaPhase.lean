@@ -472,7 +472,7 @@ theorem GkerN_eq_sum (ℓ η T : ℝ) (n : ℕ) (a : ℝ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have he : Complex.exp (-(η : ℂ) * (a : ℂ)) * Complex.exp (-(2 * (a : ℂ) / (ℓ : ℂ))) ^ k =
       Complex.exp (-((η : ℂ) + 2 * (k : ℂ) / (ℓ : ℂ)) * (a : ℂ)) := by
-    rw [← Complex.exp_nat_mul, ← Complex.exp_add]
+    rw [← Complex.exp_natCast_mul, ← Complex.exp_add]
     congr 1
     ring
   unfold Lker

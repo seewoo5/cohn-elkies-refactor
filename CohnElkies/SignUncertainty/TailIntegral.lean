@@ -45,9 +45,9 @@ theorem tailIntegral_eq_of_zero (g : Euclidean d → ℝ) (hg : g 0 = 0) (x : Eu
   · exact tailIntegral_of_ne_zero g hx
 
 /-- `T_d g` is radial when `g` is. -/
-theorem IsRadial.tailIntegral {g : Euclidean d → ℝ} (hg : IsRadial g) :
+theorem _root_.Function.IsRadial.tailIntegral {g : Euclidean d → ℝ} (hg : IsRadial g) :
     IsRadial (tailIntegral d g) := by
-  intro x y hxy
+  intro x y (hxy : ‖x‖ = ‖y‖)
   by_cases hx : x = 0
   · have hy : y = 0 := norm_eq_zero.1 (by rw [← hxy, hx, norm_zero])
     simp [hx, hy]
@@ -55,7 +55,7 @@ theorem IsRadial.tailIntegral {g : Euclidean d → ℝ} (hg : IsRadial g) :
     rw [tailIntegral_of_ne_zero g hx, tailIntegral_of_ne_zero g hy]
     congr 1
     refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
-    rw [hg (t • x) (t • y) (by simp [norm_smul, hxy])]
+    rw [hg (show ‖t • x‖ = ‖t • y‖ by simp [norm_smul, hxy])]
 
 namespace SignEigenfunction
 

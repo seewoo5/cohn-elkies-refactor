@@ -116,11 +116,11 @@ theorem Complex.log_norm_Gamma_I_mul_sub_log_norm_Gamma_one_half_add_I_mul {x : 
   have hcoth : Real.coth (π * |x|) / |x| = Real.cosh (π * x) / (x * Real.sinh (π * x)) := by
     rcases lt_or_gt_of_ne hx with hneg | hpos
     · rw [abs_of_neg hneg, show π * -x = -(π * x) by ring]
-      unfold Real.coth
+      rw [Real.coth_eq_cosh_div_sinh]
       rw [Real.cosh_neg, Real.sinh_neg]
       field_simp
     · rw [abs_of_pos hpos]
-      unfold Real.coth
+      rw [Real.coth_eq_cosh_div_sinh]
       field_simp
   rw [hcoth, Real.log_div hcosh hden]
   linarith

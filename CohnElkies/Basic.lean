@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.Normed.Group.RadialFunction
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # The objects of the main statements
@@ -147,9 +148,9 @@ open scoped FourierTransform SchwartzMap Topology
 /-- A complex-valued function on `ℝ^d` is real valued if its imaginary part vanishes. -/
 def IsRealValued {d : ℕ} (f : Euclidean d → ℂ) : Prop := ∀ x : Euclidean d, (f x).im = 0
 
-/-- A function on `ℝ^d` is radial if it only depends on the norm of its argument. -/
-def IsRadial {d : ℕ} {E : Type*} (f : Euclidean d → E) : Prop :=
-  ∀ x y : Euclidean d, ‖x‖ = ‖y‖ → f x = f y
+-- A function on `ℝ^d` is radial if it only depends on the norm of its argument: this is
+-- Mathlib's `Function.IsRadial`, available as `IsRadial` throughout the namespace `CohnElkies`.
+export Function (IsRadial)
 
 /-- The admissible class `𝒜_d` of the report, equation (2): real Schwartz functions `f` with
 `𝓕 f ≥ 0`, `𝓕 f (0) > 0` and `f ≤ 0` outside the unit ball, no radiality assumed. This is the
@@ -258,7 +259,7 @@ theorem fourier_antiFourierPart {d : ℕ} (f : TestFunction d) (hf : IsRadial f)
   have h : (𝓕 (𝓕 f) : TestFunction d) = f := by
     ext x
     rw [fourier_sq_apply]
-    exact hf _ _ (norm_neg x)
+    exact hf (norm_neg x)
   simp [antiFourierPart, sub_eq_add_neg, h]
 
 theorem antiFourierPart_zero {d : ℕ} (f : TestFunction d)

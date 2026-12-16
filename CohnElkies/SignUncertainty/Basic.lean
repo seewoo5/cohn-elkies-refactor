@@ -117,7 +117,7 @@ theorem signRadius_le {g : Euclidean d → ℝ} {R : ℝ≥0}
 
 theorem le_signRadius {g : Euclidean d → ℝ} {a : ℝ≥0∞}
     (h : ∀ R : ℝ≥0, (∀ x : Euclidean d, (R : ℝ) ≤ ‖x‖ → 0 ≤ g x) → a ≤ R) : a ≤ signRadius g :=
-  le_iInf fun R ↦ h R.1 R.2
+  le_iInf fun R ↦ h R.val R.property
 
 /-- If `g` fails to be nonnegative outside the ball of radius `R`, then `r(g) ≥ R`. -/
 theorem le_signRadius_of_not_nonneg_outside {g : Euclidean d → ℝ} {R : ℝ}

@@ -132,7 +132,7 @@ With normalized Haar measure on the orthogonal group $`O(d)`, the *rotational av
 function $`f` on $`\mathbb{R}^d` is $`\mathcal{R}f(x) = \int_{O(d)} f(Ux)\,dU`.
 :::
 
-:::definition "def_radial_admissible_class" (lean := "CohnElkies.IsRadial, CohnElkies.RadialAdmissible") (parent := "grp_radial_reduction")
+:::definition "def_radial_admissible_class" (lean := "Function.IsRadial, CohnElkies.RadialAdmissible") (parent := "grp_radial_reduction")
 A function on $`\mathbb{R}^d` is *radial* if it depends only on $`|x|`. Write
 $`\mathcal{S}_{\mathrm{rad}}(\mathbb{R}^d;\mathbb{R})` for the real radial Schwartz functions,
 $`L^1_{\mathrm{rad}}(\mathbb{R}^d;\mathbb{R})` for the radial real integrable functions, and

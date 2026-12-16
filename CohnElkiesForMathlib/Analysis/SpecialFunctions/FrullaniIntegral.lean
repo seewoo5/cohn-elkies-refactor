@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Real.Pi.Wallis
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # Exponential Frullani integrals and the Wallis product as a Laplace integral
@@ -28,11 +29,6 @@ open Filter MeasureTheory Real Set
 open scoped Topology
 
 noncomputable section
-
-/-- The Laplace kernel `x ↦ e^{-ax}` is integrable on `(0, ∞)` for `a > 0`. -/
-theorem integrableOn_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun x : ℝ ↦ exp (-a * x)) (Ioi 0) :=
-  integrableOn_exp_mul_Ioi (by linarith : -a < 0) 0
 
 /-- `∫₀^∞ e^{-ax} dx = a⁻¹` for `a > 0`. -/
 theorem integral_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) : (∫ x : ℝ in Ioi 0, exp (-a * x)) = a⁻¹ := by
@@ -87,7 +83,7 @@ theorem integrable_exp_neg_mul_prod {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     linarith [hs.1]
   refine (integrable_prod_iff (by fun_prop)).2 ⟨?_, ?_⟩
   · filter_upwards [ae_restrict_mem measurableSet_uIoc] with s hs
-    exact integrableOn_exp_neg_mul_Ioi (hpos s hs)
+    exact exp_neg_integrableOn_Ioi 0 (hpos s hs)
   · have hinv : Integrable (fun s : ℝ ↦ s⁻¹) (volume.restrict (uIoc a b)) :=
       intervalIntegrable_iff.mp (continuousOn_id.inv₀ fun s hs ↦ by
         rw [uIcc_of_le hab] at hs
@@ -319,7 +315,7 @@ theorem integrable_cexpKernel_add_ofReal_prod {z : ℂ} (hz : 0 < z.re) :
     calc (∫ x : ℝ in Ioi 0, ‖cexpKernel (z + (s : ℂ)) 1 x‖)
         ≤ ∫ x : ℝ in Ioi 0, (‖(1 : ℂ) - z‖ + 1) * exp (-min z.re 1 * x) := by
           refine integral_mono_ae (integrableOn_cexpKernel (Complex.add_ofReal_re_pos hz hs.1.le)
-            (by norm_num : 0 < (1 : ℂ).re)).norm ((integrableOn_exp_neg_mul_Ioi hm).const_mul _) ?_
+            (by norm_num : 0 < (1 : ℂ).re)).norm ((exp_neg_integrableOn_Ioi 0 hm).const_mul _) ?_
           filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
           exact norm_cexpKernel_add_ofReal_le z ⟨hs.1.le, hs.2⟩ hx
       _ = (‖(1 : ℂ) - z‖ + 1) * (min z.re 1)⁻¹ := by
@@ -506,7 +502,7 @@ theorem laplaceKernel_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ laplaceKernel x :=
 
 theorem integrableOn_laplaceKernel : IntegrableOn laplaceKernel (Ioi 0) := by
   have hbound : IntegrableOn (fun x : ℝ ↦ exp (-x)) (Ioi 0) := by
-    simpa using integrableOn_exp_neg_mul_Ioi (a := (1 : ℝ)) zero_lt_one
+    simpa using exp_neg_integrableOn_Ioi 0 (zero_lt_one (α := ℝ))
   refine hbound.mono' ?_ ?_
   · unfold laplaceKernel
     exact (by fun_prop : Measurable fun x : ℝ ↦

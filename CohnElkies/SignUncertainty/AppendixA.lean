@@ -164,7 +164,7 @@ theorem tailIntegral_pos {R : ℝ} (hR : ∀ x : Euclidean d, R ≤ ‖x‖ → 
     have ht : 1 < ‖y‖ / ‖x‖ := (one_lt_div hx').2 hy
     have hΦt := hzero _ ht
     simp only [hΦ] at hΦt
-    have hgy : g y = g ((‖y‖ / ‖x‖) • x) := hg _ _ (by
+    have hgy : g y = g ((‖y‖ / ‖x‖) • x) := hg (show ‖y‖ = ‖(‖y‖ / ‖x‖) • x‖ by
       rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hx'.ne'])
     rw [hgy]
     exact (mul_eq_zero.1 hΦt).resolve_left (Real.rpow_pos_of_pos (zero_lt_one.trans ht) _).ne'
@@ -227,7 +227,8 @@ theorem eq_zero_of_forall_integral_Ioo_eq_zero
   · have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
     have hfx := hderiv ‖x‖ hx'
     simp only [hf] at hfx
-    rw [Pi.zero_apply, hg x (‖x‖ • e) (by simp [norm_smul, he, norm_radialUnitDirection hd])]
+    rw [Pi.zero_apply, hg (show ‖x‖ = ‖‖x‖ • e‖ by
+      simp [norm_smul, he, norm_radialUnitDirection hd])]
     exact (mul_eq_zero.1 hfx).resolve_left (Real.rpow_pos_of_pos hx' _).ne'
 
 /-- `T_d g ≠ 0` (Proposition A.1). -/
@@ -267,8 +268,8 @@ theorem signRadius_tailIntegral_lt (hfin : signRadius (g : Euclidean d → ℝ) 
     rcases le_or_gt R ‖y‖ with h | h
     · exact (g.tailIntegral_pos hd hg hR h).le
     · have h' := hδpos ‖y‖ (by rw [abs_sub_lt_iff]; constructor <;> linarith)
-      rw [hg.tailIntegral (‖y‖ • e) y (by simp [norm_smul, he, norm_radialUnitDirection hd])]
-        at h'
+      rw [hg.tailIntegral (show ‖‖y‖ • e‖ = ‖y‖ by
+        simp [norm_smul, he, norm_radialUnitDirection hd])] at h'
       exact h'.le
   calc signRadius (tailIntegral d g) ≤ ENNReal.ofReal (R - δ / 2) :=
         signRadius_le (R := Real.toNNReal (R - δ / 2)) fun y hy ↦
@@ -683,10 +684,10 @@ theorem fourier_ae_eq_neg_of_tendsto_integral_mul (hf : IsMinimizingSequence a f
         Real.continuous_fourierChar continuous_inner (hf.integrable n).ofReal hΦi
       simp only [flip_innerₗ, smul_eq_mul] at this
       exact this
-    have hΦ2 : MemLp (Φ : Euclidean d → ℂ) 2 volume := Φ.memLp 2
+    have hΦ2 : MemLp (Φ : Euclidean d → ℂ) 2 volume := Φ.memLp 2 two_ne_zero
     have hFΦ2 : MemLp (𝓕 (Φ : Euclidean d → ℂ)) 2 volume := by
       rw [← SchwartzMap.fourier_coe]
-      exact (𝓕 Φ).memLp 2
+      exact (𝓕 Φ).memLp 2 two_ne_zero
     -- The two limits.
     have hlim1 : Tendsto (fun n ↦ ∫ x, (f n x : ℂ) * 𝓕 (Φ : Euclidean d → ℂ) x) atTop
         (𝓝 (∫ x, gℂ x * 𝓕 (Φ : Euclidean d → ℂ) x)) := by
