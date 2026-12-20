@@ -50,7 +50,7 @@ theorem gaussianReal_eq_of_norm_eq (b : ℝ) : IsRadial (gaussianReal (d := d) b
   fun _ _ h ↦ by simp [gaussianReal, h]
 
 theorem gaussianReal_neg (b : ℝ) (x : Euclidean d) : gaussianReal b (-x) = gaussianReal b x :=
-  gaussianReal_eq_of_norm_eq b _ _ (norm_neg x)
+  gaussianReal_eq_of_norm_eq b (norm_neg x)
 
 theorem gaussianReal_smul (b c : ℝ) (x : Euclidean d) :
     gaussianReal b (c • x) = gaussianReal (b * c ^ 2) x := by
@@ -153,7 +153,7 @@ theorem η_n_le_one (n : ℕ) (x : Euclidean d) : η_n n x ≤ 1 :=
   gaussianReal_le_one (by positivity) x
 
 theorem η_n_eq_of_norm_eq (n : ℕ) : IsRadial (η_n (d := d) n) :=
-  fun x y h ↦ gaussianReal_eq_of_norm_eq _ x y h
+  gaussianReal_eq_of_norm_eq _
 
 theorem integrable_κ_n (n : ℕ) : Integrable (κ_n (d := d) n) :=
   (integrable_gaussianReal (by positivity)).const_mul _
@@ -216,7 +216,7 @@ theorem pow_mul_exp_neg_sq_le {c : ℝ} (hc : 0 < c) (k : ℕ) {r : ℝ} (hr : 0
         gcongr
         simpa [add_comm] using Real.add_one_le_exp r
     _ = Real.exp (k * r - c * r ^ 2) := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add]
+        rw [← Real.exp_natCast_mul, ← Real.exp_add]
         ring_nf
     _ ≤ Real.exp ((k : ℝ) ^ 2 / (4 * c)) := by
         rw [Real.exp_le_exp, le_div_iff₀ (by positivity)]
@@ -256,7 +256,7 @@ theorem integral_bumpUnitReal (d : ℕ) : ∫ x, bumpUnitReal d x = 1 := by
 theorem bumpUnit_real (d : ℕ) : IsRealValued (bumpUnit d) := fun x ↦ by simp [bumpUnit_apply]
 
 theorem bumpUnit_radial (d : ℕ) : IsRadial (bumpUnit d) := fun x y hxy ↦ by
-  rw [bumpUnit_apply, bumpUnit_apply, bumpUnitReal_eq_of_norm_eq _ _ hxy]
+  rw [bumpUnit_apply, bumpUnit_apply, bumpUnitReal_eq_of_norm_eq hxy]
 
 theorem integral_bumpUnit (d : ℕ) : ∫ x, bumpUnit d x = 1 := by
   simp_rw [bumpUnit_apply]
@@ -281,11 +281,11 @@ theorem bumpKernel_real (n : ℕ) : IsRealValued (bumpKernel (d := d) n) := fun 
   simp [bumpKernel_apply]
 
 theorem bumpKernelReal_eq_of_norm_eq (n : ℕ) : IsRadial (bumpKernelReal (d := d) n) :=
-  fun _ _ h ↦ congrArg ((n + 1 : ℝ) ^ d * ·) (bumpUnitReal_eq_of_norm_eq _ _ (by
+  fun _ _ h ↦ congrArg ((n + 1 : ℝ) ^ d * ·) (bumpUnitReal_eq_of_norm_eq (by
     simp [norm_smul, h]))
 
 theorem bumpKernel_radial (n : ℕ) : IsRadial (bumpKernel (d := d) n) := fun x y hxy ↦ by
-  rw [bumpKernel_apply, bumpKernel_apply, bumpKernelReal_eq_of_norm_eq n _ _ hxy]
+  rw [bumpKernel_apply, bumpKernel_apply, bumpKernelReal_eq_of_norm_eq n hxy]
 
 theorem bumpKernel_eq_scaledKernel (n : ℕ) :
     (bumpKernel n : Euclidean d → ℂ) = scaledKernel (bumpUnit d) (n + 1) := by

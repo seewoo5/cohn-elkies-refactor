@@ -57,7 +57,7 @@ lemma finite_centers_in_bounded_region (hD_isBounded : IsBounded D) (hd : 0 < d)
       (⋃ x : ↑(S.centers ∩ D), ball (x : EuclideanSpace ℝ (Fin d)) (S.separation / 2)) := by
     refine isBounded_iff_forall_norm_le.2 ⟨M + S.separation / 2, fun y hy ↦ ?_⟩
     obtain ⟨x, hx⟩ := Set.mem_iUnion.1 hy
-    exact (norm_le_norm_add_norm_sub' y x).trans (add_le_add (hM _ x.2.2)
+    exact (norm_le_norm_add_norm_sub' y x).trans (add_le_add (hM _ x.property.2)
       (by simpa [dist_eq_norm] using (mem_ball.1 hx).le))
   have hdisj : Pairwise (Function.onFun Disjoint fun x : ↑(S.centers ∩ D) ↦
       ball (x : EuclideanSpace ℝ (Fin d)) (S.separation / 2)) := by
@@ -68,7 +68,7 @@ lemma finite_centers_in_bounded_region (hD_isBounded : IsBounded D) (hd : 0 < d)
   simpa [Measure.addHaar_ball_center, Set.finite_univ_iff] using
     Measure.finite_const_le_meas_of_disjoint_iUnion volume
       (As := fun x : ↑(S.centers ∩ D) ↦ ball (x : EuclideanSpace ℝ (Fin d)) (S.separation / 2))
-      (euclidean_ball_volume_positive (0 : EuclideanSpace ℝ (Fin d)) (half_pos S.separation_pos))
+      (measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d)) (half_pos S.separation_pos))
       (fun _ ↦ measurableSet_ball) hdisj hbdd.measure_lt_top.ne
 
 end aux_lemmas
@@ -127,18 +127,18 @@ noncomputable def PeriodicSpherePacking.centerOrbitEquivFundamentalRegion
   have h_vadd (g : S.lattice) (x : S.centers) :
       ((g +ᵥ x : S.centers) : EuclideanSpace ℝ (Fin d)) = (g : EuclideanSpace ℝ (Fin d)) + x := rfl
   refine (Equiv.ofBijective
-    (fun x : ↑(S.centers ∩ D) ↦ Quotient.mk _ (⟨x.1, x.2.1⟩ : S.centers)) ⟨?_, ?_⟩).symm
+    (fun x : ↑(S.centers ∩ D) ↦ Quotient.mk _ (⟨x.val, x.property.1⟩ : S.centers)) ⟨?_, ?_⟩).symm
   · intro x y hxy
     obtain ⟨g, hg⟩ := Quotient.exact hxy
-    have hco : (g : EuclideanSpace ℝ (Fin d)) + y.1 = x.1 := by
+    have hco : (g : EuclideanSpace ℝ (Fin d)) + y.val = x.val := by
       simpa only [h_vadd] using congrArg Subtype.val hg
-    have hgD : (g : EuclideanSpace ℝ (Fin d)) + y.1 ∈ D := hco.symm ▸ x.2.2
-    have hgzero : g = 0 := (hD_unique_covers y.1).unique hgD (by simpa using y.2.2)
+    have hgD : (g : EuclideanSpace ℝ (Fin d)) + y.val ∈ D := hco.symm ▸ x.property.2
+    have hgzero : g = 0 := (hD_unique_covers y.val).unique hgD (by simpa using y.property.2)
     exact Subtype.ext (by simpa [hgzero] using hco.symm)
   · intro q
     refine Quotient.inductionOn q fun x ↦ ?_
     obtain ⟨g, hg, -⟩ := hD_unique_covers (x : EuclideanSpace ℝ (Fin d))
-    exact ⟨⟨(g +ᵥ x : S.centers), (g +ᵥ x : S.centers).2, (h_vadd g x).symm ▸ hg⟩,
+    exact ⟨⟨(g +ᵥ x : S.centers), (g +ᵥ x : S.centers).property, (h_vadd g x).symm ▸ hg⟩,
       Quotient.sound ⟨g, Subtype.ext rfl⟩⟩
 
 noncomputable instance PeriodicSpherePacking.finiteCenterTranslationQuotient :
@@ -393,7 +393,7 @@ theorem PeriodicSpherePacking.encard_lattice_le_volume_div
   have hnonzero : volume D ≠ 0 :=
     (isAddFundamentalDomain_of_unique_cover S D hD_unique_covers hD_measurable).measure_ne_zero
       fun hv ↦ by
-        have hp := euclidean_ball_volume_positive (0 : EuclideanSpace ℝ (Fin d)) one_pos
+        have hp := measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d)) one_pos
         simp [hv] at hp
   refine (ENNReal.le_div_iff_mul_le (Or.inl hnonzero) (Or.inl hfinite)).2 ?_
   calc
@@ -530,7 +530,7 @@ theorem volume_ball_add_div_volume_ball_add_tendsto_one {d : ℕ} {C C' : ℝ} (
   have henn : Tendsto (fun R : ℝ ↦ ENNReal.ofReal (((R + C) / (R + C')) ^ d)) atTop (𝓝 1) := by
     simpa using tendsto_ofReal (hratio.pow d)
   have hV₀ : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ 0 :=
-    (euclidean_ball_volume_positive 0 one_pos).ne'
+    (measure_ball_pos volume 0 one_pos).ne'
   have hV : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
   refine henn.congr' ?_
   filter_upwards [eventually_gt_atTop (max (-C) (-C'))] with R hR
@@ -600,7 +600,7 @@ theorem periodic_packing_supremum_eq_unit_separation :
     S.upperPackingDensity := by
   rw [iSup_subtype', PeriodicSpherePackingConstant]
   refine le_antisymm (iSup_le fun S ↦ ?_)
-    (iSup_le fun S ↦ le_iSup (fun S : PeriodicSpherePacking d ↦ S.upperPackingDensity) S.1)
+    (iSup_le fun S ↦ le_iSup (fun S : PeriodicSpherePacking d ↦ S.upperPackingDensity) S.val)
   rw [← rescale_upper_packing_density S.toSpherePacking (inv_pos.mpr S.separation_pos)]
   exact le_iSup (fun x : { x : PeriodicSpherePacking d // x.separation = 1 } ↦
       x.val.upperPackingDensity)
@@ -673,7 +673,7 @@ theorem PeriodicSpherePacking.packing_density_zero_of_empty_centers (S : Periodi
   simp only [Set.toFinset_card, ENat.toENNReal_coe, ENNReal.div_eq_zero_iff, mul_eq_zero,
     Nat.cast_eq_zero, ENNReal.coe_ne_top, or_false]
   have := @Fintype.ofFinite _ <| finite_centers_in_bounded_region S D hD_isBounded hd
-  have : IsEmpty (↥(S.centers ∩ D)) := ⟨fun x ↦ instEmpty.false ⟨x.1, x.2.1⟩⟩
+  have : IsEmpty (↥(S.centers ∩ D)) := ⟨fun x ↦ instEmpty.false ⟨x.val, x.property.1⟩⟩
   simp
 
 end Empty_Centers

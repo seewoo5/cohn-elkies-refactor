@@ -48,9 +48,9 @@ theorem IsRealValued.dilate {d : ℕ} {f : TestFunction d} (hf : IsRealValued f)
     (ha : 0 < a) : IsRealValued (dilate f a ha) :=
   fun x ↦ hf (a • x)
 
-theorem IsRadial.dilate {d : ℕ} {f : TestFunction d} (hf : IsRadial f) (a : ℝ) (ha : 0 < a) :
-    IsRadial (dilate f a ha) :=
-  fun x y hxy ↦ hf _ _ (by simp [norm_smul, hxy])
+theorem _root_.Function.IsRadial.dilate {d : ℕ} {f : TestFunction d} (hf : IsRadial f) (a : ℝ)
+    (ha : 0 < a) : IsRadial (dilate f a ha) :=
+  fun x y hxy ↦ hf (by simp [norm_smul, hxy])
 
 /-- `𝓕 (f (a ·)) (ξ) = a^{-d} 𝓕 f (ξ / a)` (report (29)). -/
 theorem fourier_dilate_apply {d : ℕ} (f : TestFunction d) (a : ℝ) (ha : 0 < a) (ξ : Euclidean d) :
@@ -69,11 +69,11 @@ theorem fourier_dilate_zero {d : ℕ} (f : TestFunction d) (a : ℝ) (ha : 0 < a
 /-! ### Fourier transforms of radial and real test functions -/
 
 /-- The Fourier transform of a radial test function is radial. -/
-theorem IsRadial.fourier {d : ℕ} {f : TestFunction d} (hf : IsRadial f) :
+theorem _root_.Function.IsRadial.fourier {d : ℕ} {f : TestFunction d} (hf : IsRadial f) :
     IsRadial (𝓕 f : TestFunction d) := by
   intro x y hxy
   set A : Euclidean d ≃ₗᵢ[ℝ] Euclidean d := Submodule.reflection (ℝ ∙ (x - y))ᗮ with hAdef
-  have hcomp : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf (A z) z (A.norm_map z)
+  have hcomp : (f : Euclidean d → ℂ) ∘ A = f := funext fun z ↦ hf (A.norm_map z)
   change (𝓕 (f : Euclidean d → ℂ)) x = (𝓕 (f : Euclidean d → ℂ)) y
   calc (𝓕 (f : Euclidean d → ℂ)) x = (𝓕 ((f : Euclidean d → ℂ) ∘ A)) x := by rw [hcomp]
     _ = (𝓕 (f : Euclidean d → ℂ)) (A x) := Real.fourier_comp_linearIsometry A _ x
@@ -91,10 +91,10 @@ theorem IsRealValued.fourier_of_radial {d : ℕ} {f : TestFunction d}
     simp [smul_eq_mul, map_mul, ← Complex.exp_conj, Complex.conj_eq_iff_im.mpr (hf x),
       Complex.conj_ofNat]
   rw [hconj]
-  exact hrad.fourier (-ξ) ξ (by simp)
+  exact hrad.fourier (by simp)
 
-theorem IsRadial.neg_apply {d : ℕ} {f : TestFunction d} (hf : IsRadial f) (x : Euclidean d) :
-    f (-x) = f x := hf (-x) x (norm_neg x)
+theorem _root_.Function.IsRadial.neg_apply {d : ℕ} {f : TestFunction d} (hf : IsRadial f)
+    (x : Euclidean d) : f (-x) = f x := hf (norm_neg x)
 
 theorem IsRealValued.fourier_conj {d : ℕ} {f : TestFunction d} (hf : IsRealValued f)
     (x : Euclidean d) :

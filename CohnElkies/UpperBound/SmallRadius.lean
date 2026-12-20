@@ -261,7 +261,7 @@ theorem N_ℓ_half_pow_le (ℓ : ℝ) :
     linarith [N_ℓ_lower ℓ]
   have hnonneg : (0 : ℝ) ≤ ((N_ℓ ℓ + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
   rw [show ((1 : ℝ) / 2) ^ (N_ℓ ℓ + 1) = exp (((N_ℓ ℓ + 1 : ℕ) : ℝ) * log (1 / 2 : ℝ)) by
-    rw [exp_nat_mul, exp_log (by norm_num)]]
+    rw [exp_natCast_mul, exp_log (by norm_num)]]
   exact exp_le_exp.mpr (by nlinarith)
 
 /-- Majorant for the factorial tail of the truncated residue series. -/
@@ -556,7 +556,7 @@ theorem upperGammaTruncatedDampingIntegrand_eq_sum (ℓ η T : ℝ) (n : ℕ) (a
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have he : exp (-η * a) * exp (-(2 * a / ℓ)) ^ k = exp (-(η + 2 * (k : ℝ) / ℓ) * a) := by
-    rw [← exp_nat_mul, ← exp_add]
+    rw [← exp_natCast_mul, ← exp_add]
     congr 1
     ring
   rw [div_mul_eq_mul_div, mul_assoc, he]
@@ -1269,7 +1269,7 @@ theorem taylorRemainderPlus_negativeContour_bound {ε ℓ : ℝ} (hε : 0 < ε)
 theorem y_r_sqrt_eq_source (ε : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     √(y_r ε r) = r * exp (log π / 2 + h₁' ε) := by
   have hsq : (r * exp (log π / 2 + h₁' ε)) ^ 2 = y_r ε r := by
-    rw [mul_pow, ← exp_nat_mul, y_r]
+    rw [mul_pow, ← exp_natCast_mul, y_r]
     rw [show ((2 : ℕ) : ℝ) * (log π / 2 + h₁' ε) = log π + 2 * h₁' ε by push_cast; ring, exp_add,
       exp_log pi_pos]
     ring
@@ -1281,7 +1281,7 @@ theorem y_r_halfIntegerFactor (ε : ℝ) {r : ℝ} (hr : 0 ≤ r) (N : ℕ) :
   have hsqrt := y_r_sqrt_eq_source ε hr
   have hsq : (r * exp (log π / 2 + h₁' ε)) ^ 2 = y_r ε r := by
     rw [← hsqrt, sq_sqrt (y_r_nonneg ε r)]
-  rw [exp_nat_mul, ← mul_pow, hsqrt, ← hsq, ← pow_mul, ← pow_succ']
+  rw [exp_natCast_mul, ← mul_pow, hsqrt, ← hsq, ← pow_mul, ← pow_succ']
 
 /-- The phase error `λ(h_ε(κ) - h_ε(1)) - (2N+1)h₁'` of the negative Taylor contour. -/
 def saddleNegativeContourPhaseError (ε ℓ : ℝ) (N : ℕ) : ℝ :=

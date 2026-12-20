@@ -34,7 +34,7 @@ def Admissible.radialize {d : ℕ} (f : Admissible d) : RadialAdmissible d :=
     exact rotationalAverage_im_eq_zero f.real x
   have hradial : IsRadial (rotationalAverageSchwartz f.function) := fun x y hxy ↦ by
     simp only [rotationalAverageSchwartz_apply]
-    exact rotationalAverage_eq_of_norm_eq _ _ _ hxy
+    exact rotationalAverage_eq_of_norm_eq _ hxy
   { function := rotationalAverageSchwartz f.function
     real := hreal
     radial := hradial

@@ -13,25 +13,19 @@ weak.linter.style.header = false
 maxSynthPendingDepth = 3
 
 
-# Independent checker for the main theorems (see `ComparatorChallenges/`).
-[[require]]
-name = "Comparator"
-git = "https://github.com/leanprover/comparator.git"
-rev = "v4.35.0"
-
 # The blueprint (natural-language statements and proofs linked to the Lean declarations);
 # rendered with `lake exe vbp build` (see `scripts/ci-pages.sh`).
 [[require]]
 name = "VersoBlueprint"
 git = "https://github.com/leanprover/verso-blueprint"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 # Mathlib last, so that its pins of shared dependencies (proofwidgets, batteries, …) take
-# precedence over those of Comparator and VersoBlueprint (needed for `lake exe cache get`).
+# precedence over those of VersoBlueprint (needed for `lake exe cache get`).
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.1"
 
 # Material with no project-specific content, ready for Mathlib (mirrors Mathlib's tree).
 [[lean_lib]]
@@ -47,7 +41,7 @@ name = "CohnElkies"
 name = "SpherePackingRefactored"
 
 # Self-contained statements (importing only Mathlib) of the main theorems, checked against the
-# `CohnElkies` library by `lake exe comparator ComparatorChallenges/CohnElkies.json`.
+# `CohnElkies` library by `lake comparator --config ComparatorChallenges/CohnElkies.json`.
 [[lean_lib]]
 name = "ComparatorChallenges"
 roots = ["ComparatorChallenges.CohnElkies"]
@@ -58,3 +52,5 @@ name = "CohnElkiesBlueprint"
 [lean_lib.leanOptions]
 weak.linter.mathlibStandardSet = false
 weak.linter.style.longLine = false
+# The project name VersoBlueprint puts into its identifiers (mandatory since VersoBlueprint v4.37.0).
+weak.verso.blueprint.project = "CohnElkies"

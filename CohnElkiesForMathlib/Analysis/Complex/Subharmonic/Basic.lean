@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Complex.JensenFormula
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import CohnElkiesForMathlib.Analysis.Complex.Subharmonic.Defs
 
 /-!

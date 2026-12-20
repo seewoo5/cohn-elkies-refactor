@@ -117,8 +117,8 @@ def gMinus
       isRealValued_fMinusSchwartz hε hd horder x, sub_zero]
   radial := by
     intro x y hxy
-    rw [sub_apply, sub_apply, isRadial_fPlusSchwartz hε hd horder x y hxy,
-      isRadial_fMinusSchwartz hε hd horder x y hxy]
+    rw [sub_apply, sub_apply, isRadial_fPlusSchwartz hε hd horder hxy,
+      isRadial_fMinusSchwartz hε hd horder hxy]
   ne_zero := hne
   fourier_eq := by
     rw [← antiFourierPart_fMinusSchwartz hε hd horder,

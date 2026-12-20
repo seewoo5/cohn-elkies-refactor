@@ -161,7 +161,7 @@ automation:
       cost:
         wall_time: "≈ 4 days (2026-09-12 to 2026-09-15) of largely unattended agent work"
         spend_usd: "subscription-based usage"
-        hardware: "one laptop (16 GB RAM), Lean 4.33.1 + Mathlib v4.33.1 (updated to v4.34.0 on 2026-09-18, to v4.35.0 on 2026-10-17 and to v4.36.0 on 2026-12-03); API-only models"
+        hardware: "one laptop (16 GB RAM), Lean 4.33.1 + Mathlib v4.33.1 (updated to v4.34.0 on 2026-09-18, to v4.35.0 on 2026-10-17, to v4.36.0 on 2026-12-03, to v4.37.0 on 2026-12-16 and to v4.37.1 on 2026-12-20); API-only models"
       prompting_notes: >-
         Task specifications in natural language with the report's statements, hard rules
         (default maxHeartbeats, no sorry, standard axioms, verification with `lake env lean`,
@@ -205,9 +205,9 @@ review:
   notes: >-
     Every module compiles with Mathlib's standard linter set and the default maxHeartbeats, with
     no sorry and only the standard axioms; the five main statements were checked against the
-    Mathlib-only challenge ComparatorChallenges/CohnElkies.lean with leanprover/comparator (Lean
-    kernel replay accepted; landrun sandbox only in CI). The informal blueprint (CohnElkiesBlueprint/)
-    links every formalized node to its declaration, and its summary page reports which nodes are
+    Mathlib-only challenge ComparatorChallenges/CohnElkies.lean with leanprover/comparator, since
+    2026-12-16 with its successor `lake comparator` (Lean and nanoda kernels; sandboxed only in CI).
+    The informal blueprint (CohnElkiesBlueprint/) links every formalized node to its declaration, and its summary page reports which nodes are
     formalized. GitHub Actions builds the two libraries, the challenge and the single-file
     assembly on every push, runs the comparator, and deploys the blueprint to GitHub Pages.
     No human line-by-line review yet.

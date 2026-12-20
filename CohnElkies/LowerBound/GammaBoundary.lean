@@ -470,7 +470,7 @@ theorem h_ℓ_halfInteger_log_tail (k : ℕ) {R y : ℝ} (hR : 0 < R) (hy : y �
     congr 1
     field_simp [abs_ne_zero.mpr hy]
   rw [h_ℓ_halfInteger k R hy,
-    Real.log_div (coth_pos (by positivity)).ne' hyhalf.ne', ← hlogratio]
+    Real.log_div (coth_pos_of_pos (by positivity)).ne' hyhalf.ne', ← hlogratio]
   linarith
 
 theorem h_ℓ_dimension_log_tail {d : ℕ} (_hd : 0 < d) {R y : ℝ} (hR : 0 < R)
@@ -635,7 +635,7 @@ theorem exists_lowerGammaScaledPositivePart_uniform_bound {c : ℝ} (hc : 0 < c)
     refine ⟨_, _, ?_, fun d hd ↦ lowerGammaScaledPositivePart_integral_le hd hc⟩
     refine integral_nonneg fun Y ↦ ?_
     rcases eq_or_ne Y 0 with rfl | hY
-    · simp [Real.coth]
+    · simp
     · exact log_coth_nonneg (by positivity)
   refine ⟨max (max 1 (8 * π * c ^ 2)) (J + 1 / 2 * K), lt_of_lt_of_le zero_lt_one
     ((le_max_left 1 _).trans (le_max_left _ _)), fun d hd ↦ ⟨fun Y hY ↦ ?_, ?_⟩⟩
@@ -679,8 +679,8 @@ theorem h_ℓ_halfInteger_antitoneOn (k : ℕ) (R : ℝ) :
   have hratio : coth (π * y / 2) / (y / 2) ≤ coth (π * x / 2) / (x / 2) :=
     (div_le_div_of_nonneg_right (antitoneOn_coth (by positivity : (0 : ℝ) < π * x / 2)
       (by positivity : (0 : ℝ) < π * y / 2) (by gcongr)) (half_pos hy').le).trans
-      (div_le_div_of_nonneg_left (coth_pos (by positivity)).le (half_pos hx') (by linarith))
-  have hcoth := Real.log_le_log (div_pos (coth_pos (by positivity)) (half_pos hy')) hratio
+      (div_le_div_of_nonneg_left (coth_pos_of_pos (by positivity)).le (half_pos hx') (by linarith))
+  have hcoth := Real.log_le_log (div_pos (coth_pos_of_pos (by positivity)) (half_pos hy')) hratio
   rw [h_ℓ_halfInteger k R hy'.ne', h_ℓ_halfInteger k R hx'.ne',
     abs_of_pos hx', abs_of_pos hy']
   linarith [Finset.sum_le_sum fun j (_ : j ∈ Finset.range k) ↦

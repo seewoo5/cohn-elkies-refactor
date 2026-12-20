@@ -63,7 +63,7 @@ theorem continuous_cutoffEigen (n : ℕ) : Continuous (cutoffEigen h n) :=
 
 theorem cutoffEigen_eq_of_norm_eq (hrad : IsRadial h) (n : ℕ) : IsRadial (cutoffEigen h n) :=
   fun x y hxy ↦ by
-    simp [cutoffEigen, η_n_eq_of_norm_eq n _ _ hxy, hrad x y hxy]
+    simp [cutoffEigen, η_n_eq_of_norm_eq n hxy, hrad hxy]
 
 theorem norm_cutoff_le (n : ℕ) (x : Euclidean d) : ‖(η_n n x : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_real, Real.norm_of_nonneg (η_n_nonneg n x)]
@@ -116,8 +116,8 @@ theorem q_n_comp_isometry (hrad : IsRadial h) (n : ℕ)
     _ = ∫ t, (ContinuousLinearMap.mul ℂ ℂ) (cutoffEigen h n t) (bumpKernel n (x - t)) := by
         refine integral_congr_ae (.of_forall fun t ↦ ?_)
         dsimp only
-        rw [← map_sub, cutoffEigen_eq_of_norm_eq h hrad n _ _ (A.norm_map t),
-          bumpKernel_radial n _ _ (A.norm_map (x - t))]
+        rw [← map_sub, cutoffEigen_eq_of_norm_eq h hrad n (A.norm_map t),
+          bumpKernel_radial n (A.norm_map (x - t))]
 
 theorem q_n_radial (hrad : IsRadial h) (n : ℕ) :
     IsRadial (q_n h n) := fun x y hxy ↦ by
@@ -162,7 +162,7 @@ theorem integrable_fourier_gaussianSmoothing (n : ℕ) :
 
 theorem gaussianSmoothing_neg (hrad : IsRadial h) (n : ℕ) (ξ : Euclidean d) :
     gaussianSmoothing h n (-ξ) = gaussianSmoothing h n ξ :=
-  convolution_neg_of_neg_eq _ (.of_forall fun x ↦ by simp [hrad (-x) x (norm_neg x)])
+  convolution_neg_of_neg_eq _ (.of_forall fun x ↦ by simp [hrad (norm_neg x)])
     (.of_forall fun x ↦ by simp [κ_n_neg])
 
 /-- `𝓕 (η_n h) = ς (h ⋆ κ_n)`: Fourier inversion applied to `𝓕 (h ⋆ κ_n) = ς η_n h`. -/
@@ -255,8 +255,8 @@ theorem p_n_real (hrad : IsRadial h) (n : ℕ) : IsRealValued (p_n h n) := fun x
   simp [Complex.mul_im, Complex.add_im, q_n_real h n x, fourier_q_n_real h hrad n x]
 
 theorem p_n_radial (hrad : IsRadial h) (n : ℕ) : IsRadial (p_n h n) := fun x y hxy ↦ by
-  rw [p_n_apply, p_n_apply, q_n_radial h hrad n x y hxy,
-    (q_n_radial h hrad n).fourier x y hxy]
+  rw [p_n_apply, p_n_apply, q_n_radial h hrad n hxy,
+    (q_n_radial h hrad n).fourier hxy]
 
 /-- `𝓕 p_n = ς p_n` (report §2.1). -/
 theorem fourier_p_n (hrad : IsRadial h) (n : ℕ) :
@@ -264,7 +264,7 @@ theorem fourier_p_n (hrad : IsRadial h) (n : ℕ) :
   have hsq : (𝓕 (𝓕 (q_n h n)) : TestFunction d) = q_n h n := by
     ext x
     rw [fourier_sq_apply]
-    exact q_n_radial h hrad n _ _ (norm_neg x)
+    exact q_n_radial h hrad n (norm_neg x)
   have e1 : (𝓕 (p_n h n) : TestFunction d) =
       (2⁻¹ : ℂ) • (𝓕 (q_n h n) + ((ς : ℤ) : ℂ) • 𝓕 (𝓕 (q_n h n))) := by
     rw [p_n, fourier_smul_testFunction, fourier_add_testFunction, fourier_smul_testFunction]
@@ -348,7 +348,7 @@ theorem fourier_eigenProjection {φ : TestFunction d} (hφ : IsRadial φ) :
   have hsq : (𝓕 (𝓕 φ) : TestFunction d) = φ := by
     ext x
     rw [fourier_sq_apply]
-    exact hφ _ _ (norm_neg x)
+    exact hφ (norm_neg x)
   have e1 : (𝓕 (eigenProjection ς φ) : TestFunction d) = 𝓕 φ + ((ς : ℤ) : ℂ) • 𝓕 (𝓕 φ) := by
     rw [eigenProjection, fourier_add_testFunction, fourier_smul_testFunction]
   ext x
@@ -363,7 +363,7 @@ theorem eigenProjection_real {φ : TestFunction d} (hr : IsRealValued φ) (hφ :
 
 theorem eigenProjection_radial {φ : TestFunction d} (hφ : IsRadial φ) :
     IsRadial (eigenProjection ς φ) := fun x y hxy ↦ by
-  rw [eigenProjection_apply, eigenProjection_apply, hφ x y hxy, hφ.fourier x y hxy]
+  rw [eigenProjection_apply, eigenProjection_apply, hφ hxy, hφ.fourier hxy]
 
 /-- A real radial test function `ψ` with `𝓕 ψ = ς ψ` and `ψ(0) ≠ 0` (the corrector `ψ_ς` of
 report §2.1): `P_ς(bump)` or `P_ς(bump(2·))`, at least one of which does not vanish at `0`
@@ -412,7 +412,7 @@ theorem exists_schwartz_approximation (hd : 0 < d) (h : SignEigenfunction d ς) 
     simp [sub_apply, smul_apply, Complex.sub_im, Complex.mul_im, Complex.div_im,
       p_n_real h hrad n x, p_n_real h hrad n 0, hψr 0, hψr x]
   · intro x y hxy
-    simp only [sub_apply, smul_apply, p_n_radial h hrad n x y hxy, hψrad x y hxy]
+    simp only [sub_apply, smul_apply, p_n_radial h hrad n hxy, hψrad hxy]
   · have e1 : (𝓕 (p_n h n - (p_n h n 0 / ψ 0) • ψ) : TestFunction d) =
         𝓕 (p_n h n) - (p_n h n 0 / ψ 0) • 𝓕 ψ := by
       rw [fourier_sub_testFunction, fourier_smul_testFunction]

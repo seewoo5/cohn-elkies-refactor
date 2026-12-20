@@ -479,7 +479,7 @@ theorem wallisPhaseTail_integrable : IntegrableOn (fun t : ℝ ↦ 1 / t ^ 2 + e
     rw [Real.rpow_neg (zero_lt_one.trans (mem_Ioi.mp ht)).le, Real.rpow_ofNat]
     simp [one_div]
   refine hpow.add ?_
-  simpa using (integrableOn_exp_neg_mul_Ioi (a := (1 : ℝ)) zero_lt_one).mono_set
+  simpa using (exp_neg_integrableOn_Ioi 0 (zero_lt_one (α := ℝ))).mono_set
     (Ioi_subset_Ioi zero_le_one)
 
 theorem poissonLogistic_wallisPhase_integrable :

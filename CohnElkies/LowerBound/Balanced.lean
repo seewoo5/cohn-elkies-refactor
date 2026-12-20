@@ -101,7 +101,7 @@ def nnDensity {d : ℕ} (g : TestFunction d) (hg : ∀ x, 0 ≤ (g x).re) (x : E
 
 theorem nnDensity_measurable {d : ℕ} (g : TestFunction d) (hg : ∀ x, 0 ≤ (g x).re) :
     Measurable (nnDensity g hg) :=
-  ((Complex.continuous_re.comp g.continuous).subtype_mk hg).measurable
+  ((Complex.continuous_re.comp g.continuous).nonnegMk hg).measurable
 
 /-- The finite measure `Re g(x) dx` of a nonnegative test function. -/
 def nnMeasure {d : ℕ} (g : TestFunction d) (hg : ∀ x, 0 ≤ (g x).re) : Measure (Euclidean d) :=
@@ -197,7 +197,7 @@ theorem normalizedCost_ge_of_no_antiSelfFourierWitness {d : ℕ} (f : RadialAdmi
         rw [Complex.sub_im, balanced_fourier_real f x, balanced_real f x, sub_zero]
       radial := fun x y hxy ↦ by
         change 𝓕 (balanced f) x - balanced f x = 𝓕 (balanced f) y - balanced f y
-        rw [IsRadial.fourier (balanced_radial f) x y hxy, balanced_radial f x y hxy]
+        rw [(balanced_radial f).fourier hxy, balanced_radial f hxy]
       ne_zero := antiFourierPart_balanced_ne_zero f hd
       fourier_eq := by simpa using fourier_antiFourierPart _ (balanced_radial f)
       zero := antiFourierPart_zero _ (balanced_fourier_zero f hd)

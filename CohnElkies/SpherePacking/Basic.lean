@@ -22,18 +22,6 @@ open Complex (I)
 
 section
 
-open Metric MeasureTheory
-
-variable {r : ℝ} {ι : Type*} [Fintype ι]
-
-theorem EuclideanSpace.euclidean_ball_volume_positive [Nonempty ι] (x : EuclideanSpace ℝ ι)
-    (hr : 0 < r) : 0 < volume (ball x r) :=
-  measure_ball_pos volume x hr
-
-end
-
-section
-
 open MeasureTheory Metric Filter
 open Module
 
@@ -190,7 +178,7 @@ lemma rescale_upper_packing_density {d : ℕ} (S : SpherePacking d) {c : ℝ} (h
 theorem packing_supremum_eq_unit_separation {d : ℕ} : SpherePackingConstant d =
     ⨆ (S : SpherePacking d) (_ : S.separation = 1), S.upperPackingDensity := by
   rw [iSup_subtype', SpherePackingConstant]
-  refine le_antisymm (iSup_le fun S ↦ ?_) (iSup_le fun S ↦ le_iSup upperPackingDensity S.1)
+  refine le_antisymm (iSup_le fun S ↦ ?_) (iSup_le fun S ↦ le_iSup upperPackingDensity S.val)
   simpa [rescale_upper_packing_density] using
     le_iSup (fun S : { S : SpherePacking d // S.separation = 1 } ↦ S.val.upperPackingDensity)
       ⟨S.rescaleConfiguration (inv_pos.mpr S.separation_pos),
@@ -243,7 +231,7 @@ theorem SpherePacking.center_count_in_ball_upper_bound (hd : 0 < d) (R : ℝ) :
     Measure.addHaar_ball_center, ENNReal.tsum_set_const] at h
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rwa [← ENNReal.le_div_iff_mul_le] at h <;> left
-  · exact (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne'
+  · exact (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
   · exact measure_ball_lt_top.ne
 
 theorem SpherePacking.center_count_in_ball_lower_bound (R : ℝ) : (S.centers ∩ ball 0 R).encard ≥
@@ -264,7 +252,7 @@ theorem SpherePacking.finite_centers_inside_ball (R : ℝ) : Finite ↑(S.center
   refine ENat.toENNReal_lt.mp <| lt_of_le_of_lt (S.center_count_in_ball_upper_bound hd' R) ?_
   exact ENNReal.div_lt_top (lt_of_le_of_lt (volume.mono Set.inter_subset_right)
       measure_ball_lt_top).ne
-    (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne'
+    (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
 
 theorem SpherePacking.local_density_lower_bound (hd : 0 < d) (R : ℝ) : S.densityInsideRadius R
       ≥ (S.centers ∩ ball 0 (R - S.separation / 2)).encard
@@ -273,7 +261,7 @@ theorem SpherePacking.local_density_lower_bound (hd : 0 < d) (R : ℝ) : S.densi
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rw [densityInsideRadius, occupiedBallRegion]
   refine ENNReal.div_le_div_right ((ENNReal.le_div_iff_mul_le
-    (Or.inl (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne')
+    (Or.inl (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne')
     (Or.inl measure_ball_lt_top.ne)).1 ?_) _
   simpa [sub_add_cancel] using S.center_count_in_ball_upper_bound hd (R - S.separation / 2)
 
@@ -284,7 +272,7 @@ theorem SpherePacking.local_density_upper_bound (hd : 0 < d) (R : ℝ) : S.densi
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rw [densityInsideRadius, occupiedBallRegion]
   refine ENNReal.div_le_div_right ((ENNReal.div_le_iff_le_mul
-    (Or.inl (euclidean_ball_volume_positive _ (by linarith [S.separation_pos])).ne')
+    (Or.inl (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne')
     (Or.inl measure_ball_lt_top.ne)).1 ?_) _
   simpa [add_sub_cancel_right] using S.center_count_in_ball_lower_bound (R + S.separation / 2)
 
